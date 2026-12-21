@@ -10,60 +10,84 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=2">
+<link rel="stylesheet" href="estilos.css?v=3">
 <style>
   .login { max-width: 420px; margin: 12vh auto 0; }
   .login .h2 { text-align: center; }
-  @media (max-width: 700px) { .tr { grid-template-columns: 1fr; } .fechas { grid-template-columns: 1fr; } }
-  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 18px 0 6px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { border: 1px solid var(--borde2); background: transparent; color: var(--suave); border-radius: 30px; padding: 9px 16px; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .tab.on { background: var(--lima); border-color: var(--lima); color: var(--negro); }
+  .tab .badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--rojo); color: #fff; font-size: 12px; margin-left: 6px; }
+  .seccion { display: none; } .seccion.on { display: block; }
+  .barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 26px 0 18px; flex-wrap: wrap; }
+  .barra .h2 { margin: 0; }
+  .sub { color: var(--suave); margin: -6px 0 18px; max-width: 760px; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
   .num { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 16px 18px; }
   .num small { display: block; font-size: 12px; letter-spacing: 1.5px; font-weight: 800; color: var(--tenue); text-transform: uppercase; }
   .num b { font-size: 28px; letter-spacing: -.5px; }
   .num.alerta b { color: var(--rojo); }
-  .estado-venta { display: flex; gap: 8px; flex-wrap: wrap; margin: -8px 0 22px; }
+  .estado { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--borde); border-radius: 18px; padding: 16px 20px; margin-bottom: 16px; }
+  .estado .txt { flex: 1; min-width: 200px; } .estado .txt b { font-size: 18px; display: block; } .estado .txt span { color: var(--suave); font-size: 14px; }
+  .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   .ses { display: grid; grid-template-columns: 64px 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--borde); border-radius: 20px; padding: 20px; margin-bottom: 12px; }
-  .ses.pasada { opacity: .5; }
+  .ses.pasada { opacity: .55; }
   .ses .n { font-family: var(--serif); font-style: italic; color: var(--lima); font-size: 42px; line-height: 1; }
   .ses h3 { margin: 0; font-size: 18px; text-transform: uppercase; letter-spacing: .3px; }
-  .ses .meta { color: var(--suave); font-size: 14px; margin: 2px 0 12px; }
-  .ses .meta b { color: var(--texto); }
+  .ses .meta { color: var(--suave); font-size: 14px; margin: 2px 0 12px; } .ses .meta b { color: var(--texto); }
+  .in, .fila-link input, .tabla-p input[type=text], .fechas input, .busca { background: var(--negro); border: 1px solid var(--borde2); border-radius: 12px; padding: 11px 13px; color: var(--texto); font-size: 15px; font-family: inherit; outline: none; width: 100%; min-width: 0; color-scheme: dark; }
+  .in:focus, .fila-link input:focus, .tabla-p input:focus, .busca:focus { border-color: var(--lima); }
   .fila-link { display: flex; gap: 10px; }
-  .fila-link input { flex: 1; min-width: 0; background: var(--negro); border: 1px solid var(--borde2); border-radius: 12px; padding: 13px 14px; color: var(--texto); font-size: 15px; font-family: inherit; outline: none; }
-  .fila-link input:focus { border-color: var(--lima); }
-  .fila-link .boton { padding: 12px 20px; font-size: 15px; }
+  .boton.chico { padding: 10px 16px; font-size: 14px; }
+  .mini { display: grid; grid-template-columns: 110px 150px 100px 1fr; gap: 10px; margin-top: 14px; align-items: end; }
+  .mini .botones { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+  .mini label, .grid-aj label, .alta label { display: block; font-size: 12px; color: var(--tenue); font-weight: 700; margin-bottom: 5px; }
   .marcas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 13px; }
   .marca { border: 1px solid var(--borde2); border-radius: 20px; padding: 4px 11px; color: var(--suave); }
-  .marca.ok { border-color: rgba(212,245,60,.5); color: var(--lima); }
-  .marca.falta { border-color: rgba(255,122,107,.5); color: var(--rojo); }
-  .res { font-size: 14px; margin-top: 10px; min-height: 0; }
-  .res.ok { color: var(--lima); } .res.mal { color: var(--rojo); }
-  .ventas .v { display: grid; grid-template-columns: 90px 1fr auto; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--borde); font-size: 14px; }
-  .ventas .v span:first-child { color: var(--tenue); }
-  .ventas .v b { white-space: nowrap; }
+  .marca.ok { border-color: rgba(212,245,60,.5); color: var(--lima); } .marca.falta { border-color: rgba(255,122,107,.5); color: var(--rojo); }
+  .res { font-size: 14px; margin-top: 10px; } .res.ok { color: var(--lima); } .res.mal { color: var(--rojo); }
   .tr { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; background: var(--panel); border: 1px solid rgba(212,245,60,.35); border-radius: 18px; padding: 16px 20px; margin-bottom: 10px; }
   .tr .q { font-size: 14px; color: var(--suave); } .tr .q b { color: var(--texto); font-size: 16px; }
   .tr .acc { display: flex; gap: 8px; align-items: center; } .tr .tot { font-size: 20px; font-weight: 800; margin-right: 8px; }
-  .tr .boton { padding: 11px 18px; font-size: 14px; }
   .tabla-p { width: 100%; border-collapse: collapse; font-size: 14px; }
   .tabla-p th { text-align: left; color: var(--tenue); font-weight: 700; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; padding: 0 6px 10px; }
   .tabla-p td { padding: 6px; border-top: 1px solid var(--borde); }
   .tabla-p td:first-child { font-weight: 700; }
-  .tabla-p input[type=text] { width: 100%; min-width: 90px; background: var(--negro); border: 1px solid var(--borde2); border-radius: 10px; padding: 10px; color: var(--texto); font-size: 15px; font-family: inherit; text-align: right; }
-  .tabla-p input:focus { outline: none; border-color: var(--lima); }
-  .tabla-p th.act-col, .tabla-p td.act-col { text-align: center; }
-  .tabla-p input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--lima); }
+  .tabla-p input[type=text] { min-width: 90px; text-align: right; }
+  .tabla-p .c { text-align: center; } .tabla-p input[type=checkbox], .grid-aj input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--lima); }
   .tabla-p th.hoy { color: var(--lima); }
   .fechas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
-  .fechas input { background: var(--negro); border: 1px solid var(--borde2); border-radius: 10px; padding: 10px; color: var(--texto); font-size: 15px; font-family: inherit; width: 100%; color-scheme: dark; }
   .scroll-x { overflow-x: auto; }
-  .barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 34px 0 22px; flex-wrap: wrap; }
-  .barra .h2 { margin: 0; }
-  @media (max-width: 700px) { .nums { grid-template-columns: repeat(2, 1fr); } .ses { grid-template-columns: 1fr; gap: 6px; } .fila-link { flex-direction: column; } .ventas .v { grid-template-columns: 1fr auto; } .ventas .v span:first-child { grid-column: 1 / -1; } }
+  .lista .it { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 13px 4px; border-bottom: 1px solid var(--borde); font-size: 14px; }
+  .lista .it .q { color: var(--suave); } .lista .it .q b { color: var(--texto); font-size: 15px; }
+  .lista .it.anul { opacity: .45; } .lista .it.anul b { text-decoration: line-through; }
+  .lista .acc { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .link-btn { background: none; border: 1px solid var(--borde2); color: var(--texto); border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .link-btn:hover { border-color: var(--texto); } .link-btn.peligro:hover { border-color: var(--rojo); color: var(--rojo); }
+  .filtros { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; } .filtros .busca { flex: 1; min-width: 200px; } .filtros select { width: auto; }
+  .alta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grupo { margin-bottom: 16px; }
+  .grupo h3 { margin: 0 0 14px; font-size: 16px; }
+  .grid-aj { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .grid-aj .ancho { grid-column: 1 / -1; }
+  .grid-aj .chk { display: flex; gap: 10px; align-items: center; padding-top: 4px; }
+  .grid-aj .chk label { margin: 0; font-size: 14px; color: var(--texto); font-weight: 500; }
+  textarea.in { resize: vertical; }
+  .guardar-fijo { position: sticky; bottom: 14px; display: flex; gap: 14px; align-items: center; justify-content: flex-end; background: rgba(20,27,35,.92); backdrop-filter: blur(10px); border: 1px solid var(--borde2); border-radius: 18px; padding: 10px 12px 10px 18px; margin-top: 16px; }
+  .guardar-fijo .res { margin: 0; flex: 1; }
+  .vacio { color: var(--tenue); padding: 14px 0; }
+  @media (max-width: 760px) {
+    .nums { grid-template-columns: repeat(2, 1fr); } .ses { grid-template-columns: 1fr; gap: 6px; } .fila-link { flex-direction: column; }
+    .mini { grid-template-columns: 1fr 1fr; } .mini .ancho { grid-column: 1 / -1; } .tr { grid-template-columns: 1fr; } .fechas, .alta, .grid-aj { grid-template-columns: 1fr; }
+    .lista .it { grid-template-columns: 1fr; } .lista .acc { justify-content: flex-start; }
+  }
 </style>
 </head>
 <body>
 <div class="luces"></div>
-<div class="franja"><div class="envoltura"><a class="marca-mini" href="./">Event <b>Sessions.</b></a><span class="etapa-chip"><b>Consola</b><button class="volver" id="salir" type="button" style="margin:0 0 0 14px" hidden>Salir</button></span></div></div>
+<div id="avisoPrueba" class="prueba" hidden>MODO PRUEBA · las compras no son reales</div>
+<div class="franja"><div class="envoltura"><a class="marca-mini" href="./" target="_blank">Event <b>Sessions.</b></a><span class="etapa-chip"><b>Consola</b><button class="volver" id="salir" type="button" style="margin:0 0 0 14px" hidden>Salir</button></span></div></div>
 
 <main class="envoltura">
   <form class="login caja" id="login" hidden>
@@ -74,135 +98,324 @@
     <div class="error" id="errLogin"></div>
   </form>
 
-  <div id="panel" hidden>
-    <div class="barra"><h2 class="h2">Links de <em>Meet.</em></h2><button class="boton fantasma" id="refrescar" type="button">↻ Actualizar</button></div>
-    <div class="estado-venta" id="estadoVenta"></div>
-    <p style="color:var(--suave);margin:-6px 0 20px;max-width:720px" id="explica"></p>
-    <div id="sesiones"></div>
+  <div id="app" hidden>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-t="inicio" type="button">Inicio</button>
+      <button class="tab" data-t="sesiones" type="button">Sessions y links</button>
+      <button class="tab" data-t="precios" type="button">Precios</button>
+      <button class="tab" data-t="inscriptos" type="button">Inscriptos</button>
+      <button class="tab" data-t="facturas" type="button">Facturación</button>
+      <button class="tab" data-t="ajustes" type="button">Ajustes</button>
+    </nav>
 
-    <div id="bloqueTr" hidden>
-      <div class="barra"><h2 class="h2">Transferencias <em>a validar.</em></h2></div>
-      <p style="color:var(--suave);margin:-6px 0 18px">Cuando veas la plata en la cuenta, tocá Validar: se inscribe y le llega la confirmación con los links.</p>
-      <div id="transf"></div>
-    </div>
+    <section class="seccion on" id="s-inicio">
+      <div class="barra"><h2 class="h2">Hola, <em>equipo.</em></h2><button class="boton fantasma chico" data-refrescar type="button">↻ Actualizar</button></div>
+      <div class="estado" id="estadoVenta"></div>
+      <div class="estado" id="estadoMP"></div>
+      <div class="nums" id="nums"></div>
+      <div id="bloqueTr" hidden>
+        <div class="barra"><h2 class="h2">Transferencias <em>a validar.</em></h2></div>
+        <p class="sub">Cuando veas la plata en la cuenta, tocá Validar: se inscribe y le llega la confirmación con los links.</p>
+        <div id="transf"></div>
+      </div>
+      <div class="barra"><h2 class="h2">Últimas <em>inscripciones.</em></h2></div>
+      <div class="lista" id="ventas"></div>
+    </section>
 
-    <div class="barra"><h2 class="h2">Precios <em>y etapas.</em></h2></div>
-    <div class="caja" id="precios"></div>
+    <section class="seccion" id="s-sesiones">
+      <div class="barra"><h2 class="h2">Sessions <em>y links.</em></h2><button class="boton fantasma chico" data-refrescar type="button">↻ Actualizar</button></div>
+      <p class="sub" id="explica"></p>
+      <div id="sesiones"></div>
+    </section>
 
-    <div class="barra"><h2 class="h2">Los <em>números.</em></h2></div>
-    <div class="nums" id="nums"></div>
-    <p class="rotulo">Últimas inscripciones</p>
-    <div class="ventas" id="ventas"></div>
+    <section class="seccion" id="s-precios">
+      <div class="barra"><h2 class="h2">Precios <em>y etapas.</em></h2></div>
+      <p class="sub">Cada etapa cambia sola en la fecha que pongas. Destildá "A la venta" para sacar algo de la tienda.</p>
+      <div class="caja" id="precios"></div>
+    </section>
+
+    <section class="seccion" id="s-inscriptos">
+      <div class="barra"><h2 class="h2">Los <em>inscriptos.</em></h2><button class="boton chico" id="abrirAlta" type="button">+ Inscribir a mano</button></div>
+      <div class="caja" id="cajaAlta" hidden style="margin-bottom:18px">
+        <h3 style="margin:0 0 4px">Inscribir a mano</h3>
+        <p style="color:var(--tenue);font-size:14px;margin:0 0 14px">Para quien pagó por fuera (efectivo, otra cuenta) o una cortesía. Le llega el mail de confirmación como a cualquiera.</p>
+        <div class="alta">
+          <div><label>Nombre y apellido</label><input class="in" id="aNombre"></div>
+          <div><label>Mail</label><input class="in" id="aMail" type="email"></div>
+          <div><label>WhatsApp</label><input class="in" id="aTel" type="tel"></div>
+          <div><label>Qué se lleva</label><select class="in" id="aTipo"></select></div>
+          <div><label>Cuánto pagó ($)</label><input class="in" id="aCobrado" inputmode="numeric" placeholder="0 si es cortesía"></div>
+          <div><label>Cómo pagó</label><select class="in" id="aMedio"></select></div>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap"><button class="boton chico" id="guardarAlta" type="button">Inscribir y mandar mail</button><span class="res" id="resAlta" style="margin:0"></span></div>
+      </div>
+      <div class="filtros"><input class="busca" id="busca" placeholder="Buscar por nombre, mail o teléfono…"><select class="in" id="filtroSes"></select></div>
+      <p class="sub" id="cuentaIns" style="margin:0 0 6px"></p>
+      <div class="lista" id="listaIns"></div>
+    </section>
+
+    <section class="seccion" id="s-facturas">
+      <div class="barra"><h2 class="h2">Para <em>facturar.</em></h2></div>
+      <p class="sub" id="cuentaFac"></p>
+      <div class="lista" id="listaFac"></div>
+    </section>
+
+    <section class="seccion" id="s-ajustes">
+      <div class="barra"><h2 class="h2">Los <em>ajustes.</em></h2></div>
+      <div class="caja grupo">
+        <h3>Mercado Pago (cuenta de Adri)</h3>
+        <p style="color:var(--suave);font-size:14px;margin:-6px 0 12px" id="mpTxt"></p>
+        <div class="fila-link"><input class="in" id="mpToken" placeholder="Pegá el Access Token (TEST-… o APP_USR-…)" autocomplete="off"><button class="boton chico" id="guardarToken" type="button">Conectar</button></div>
+        <div class="res" id="resToken"></div>
+      </div>
+      <div id="ajustes"></div>
+      <div class="caja grupo">
+        <h3>Clave de la consola</h3>
+        <div class="fila-link"><input class="in" id="nuevaClave" type="password" placeholder="Clave nueva (mínimo 6)" autocomplete="new-password"><button class="boton fantasma chico" id="cambiarClave" type="button">Cambiar clave</button></div>
+        <div class="res" id="resClave"></div>
+      </div>
+      <div class="guardar-fijo"><span class="res" id="resAj"></span><button class="boton chico" id="guardarAj" type="button">Guardar ajustes</button></div>
+    </section>
   </div>
 </main>
 <footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span></div></footer>
 
-<script src="config.js?v=2"></script>
-<script src="comun.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="comun.js?v=3"></script>
 <script>
 (function () {
-  var $ = F.$, esc = F.esc, clave = '', datos = null;
+  var $ = F.$, esc = F.esc, clave = '', D = null;
   try { clave = sessionStorage.getItem('es_consola') || ''; } catch (e) { }
+  var GRUPOS = [
+    ['Contacto y avisos', ['WHATSAPP', 'INSTAGRAM', 'RESPONDER_A', 'AVISO_VENTAS', 'REMITENTE']],
+    ['Transferencias', ['TRANSF_ON', 'TRANSF_ALIAS', 'TRANSF_CBU', 'TRANSF_TITULAR', 'TRANSF_BANCO', 'TRANSF_COMPROBANTE']],
+    ['Links y recordatorios', ['LINK_AL_CARGAR', 'RECORD_1', 'RECORD_HORA', 'RECORD_2']],
+    ['Venta', ['PRUEBA', 'MAX_COMPRA', 'RESERVA_MIN', 'PIDE_FACTURA', 'MP_DESCRIPTOR', 'SITIO']],
+    ['Textos de la tienda', ['EVENTO', 'POR', 'BAJADA', 'HORARIO', 'MODALIDAD', 'INCLUYE', 'CONDICIONES', 'ETAPA1_NOMBRE', 'ETAPA2_NOMBRE', 'ETAPA3_NOMBRE']]
+  ];
+  var LARGOS = ['BAJADA', 'INCLUYE', 'CONDICIONES', 'AVISO_VENTAS'];
 
-  function entrar(op, extra) {
-    return F.post('consola', Object.assign({ clave: clave, op: op || 'ver' }, extra || {}), 90000);
-  }
+  function api(op, extra) { return F.post('consola', Object.assign({ clave: clave, op: op || 'ver' }, extra || {}), 90000); }
+  function fecha(ms) { if (!ms) return ''; var d = new Date(ms); return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }); }
+  function res(el, ok, t) { if (!el) return; el.className = 'res ' + (ok ? 'ok' : 'mal'); el.textContent = t; }
+  function et(s) { s = String(s).replace(/^Transferencia: /, ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function ocupado(b, txt) { b.disabled = true; b.dataset.t = b.textContent; b.textContent = txt || 'Guardando…'; }
+  function libre(b) { b.disabled = false; if (b.dataset.t) b.textContent = b.dataset.t; }
+
+  // ── Login ──
   function mostrarLogin(msg) {
-    $('panel').hidden = true; $('login').hidden = false; $('salir').hidden = true;
+    $('app').hidden = true; $('login').hidden = false; $('salir').hidden = true;
     if (msg) { $('errLogin').textContent = msg; $('errLogin').classList.add('ver'); }
     setTimeout(function () { $('clave').focus(); }, 50);
   }
   $('login').addEventListener('submit', function (e) {
     e.preventDefault(); clave = $('clave').value; $('errLogin').classList.remove('ver');
-    var b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Entrando…';
-    entrar().then(function (r) { try { sessionStorage.setItem('es_consola', clave); } catch (x) { } pintar(r); })
-      .catch(function (x) { mostrarLogin(F.msg(x)); }).then(function () { b.disabled = false; b.textContent = 'Entrar'; });
+    var b = e.target.querySelector('button'); ocupado(b, 'Entrando…');
+    api().then(function (r) { try { sessionStorage.setItem('es_consola', clave); } catch (x) { } pintar(r); }).catch(function (x) { mostrarLogin(F.msg(x)); }).then(function () { libre(b); });
   });
   $('salir').addEventListener('click', function () { try { sessionStorage.removeItem('es_consola'); } catch (x) { } clave = ''; $('clave').value = ''; mostrarLogin(); });
-  $('refrescar').addEventListener('click', function () { cargar(); });
+  function cargar() { api().then(pintar).catch(function (x) { if (/Clave|clave/.test(x.message)) mostrarLogin(F.msg(x)); else alert(F.msg(x)); }); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-refrescar]'); if (!b) return;
+    ocupado(b, 'Actualizando…'); api().then(pintar).catch(function (x) { alert(F.msg(x)); }).then(function () { libre(b); });
+  });
 
-  function cargar() {
-    $('refrescar').disabled = true;
-    entrar().then(pintar).catch(function (x) { if (/Clave/.test(x.message)) mostrarLogin(F.msg(x)); else alert(F.msg(x)); })
-      .then(function () { $('refrescar').disabled = false; });
+  // ── Pestañas ──
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab'); if (!b) return; var t = b.getAttribute('data-t');
+    document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('.seccion').forEach(function (x) { x.classList.toggle('on', x.id === 's-' + t); });
+    window.scrollTo({ top: 0 });
+  });
+
+  // Una acción: llama, repinta y muestra el mensaje
+  function accion(op, extra, b, salida, txt) {
+    if (b) ocupado(b, txt);
+    return api(op, extra).then(function (r) { pintar(r); if (salida) res(salida(), true, r.msg); else if (r.msg) alert(r.msg); return r; })
+      .catch(function (x) { if (b) libre(b); if (salida) res(salida(), false, F.msg(x)); else alert(F.msg(x)); });
   }
 
   function pintar(r) {
-    datos = r;
-    $('login').hidden = true; $('panel').hidden = false; $('salir').hidden = false;
-    $('estadoVenta').innerHTML = '<span class="etapa' + (r.abierta ? ' actual' : '') + '">' + (r.abierta ? '● Venta abierta' : '○ Venta cerrada') + '</span>' +
-      '<span class="etapa">' + esc(r.etapa) + '</span>' + (r.prueba ? '<span class="etapa" style="border-color:#FFE27A;color:#FFE27A">Modo prueba</span>' : '');
-    $('explica').textContent = (r.alCargar ? 'Pegá el link y tocá Guardar: le llega al instante a cada persona inscripta en ese encuentro. ' : 'Pegá el link y tocá Guardar. ') +
-      'Además, el día anterior a las ' + r.horaRec + ' h sale solo un recordatorio individual con el link.';
+    D = r;
+    $('login').hidden = true; $('app').hidden = false; $('salir').hidden = false;
+    $('avisoPrueba').hidden = !r.prueba;
+    var pendFac = r.facturar.filter(function (f) { return !f.facturada; }).length;
+    document.querySelector('[data-t="inicio"]').innerHTML = 'Inicio' + (r.numeros.validar ? '<span class="badge">' + r.numeros.validar + '</span>' : '');
+    document.querySelector('[data-t="facturas"]').innerHTML = 'Facturación' + (pendFac ? '<span class="badge" style="background:var(--panel2)">' + pendFac + '</span>' : '');
+    pintarInicio(r); pintarSesiones(r); pintarPrecios(r); pintarInscriptos(); pintarFacturas(r); pintarAjustes(r);
+  }
+
+  // ── Inicio ──
+  function pintarInicio(r) {
+    $('estadoVenta').innerHTML = '<div class="txt"><b><span class="punto" style="background:' + (r.abierta ? 'var(--lima)' : 'var(--tenue)') + '"></span>' + (r.abierta ? 'La venta está abierta' : 'La venta está cerrada') + '</b><span>' +
+      esc(r.etapa) + (r.prueba ? ' · Modo prueba (se desactiva en Ajustes → Venta)' : '') + '</span></div><button class="boton ' + (r.abierta ? 'fantasma ' : '') + 'chico" id="toggleVenta" type="button">' + (r.abierta ? 'Cerrar la venta' : 'Abrir la venta') + '</button>';
+    $('estadoMP').innerHTML = '<div class="txt"><b><span class="punto" style="background:' + (r.mp.conectado ? (r.mp.prueba ? '#FFE27A' : 'var(--lima)') : 'var(--rojo)') + '"></span>Mercado Pago ' + (r.mp.conectado ? (r.mp.prueba ? 'en modo prueba' : 'conectado') : 'sin conectar') + '</b><span>' +
+      (r.mp.conectado ? esc(r.mp.cuenta || 'Cuenta conectada') + ' · token terminado en ' + esc(r.mp.fin) : 'Se conecta en Ajustes con el Access Token de Adri') + '</span></div>';
+    var n = r.numeros;
+    $('nums').innerHTML = [['Personas', n.personas], ['Inscripciones', n.inscripciones], ['Recaudado', F.plata(n.recaudado)], ['Transf. a validar', n.validar || 0]].map(function (x, i) {
+      return '<div class="num' + (i === 3 && x[1] > 0 ? ' alerta' : '') + '"><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('');
+    $('bloqueTr').hidden = !r.transferencias.length;
+    $('transf').innerHTML = r.transferencias.map(function (t) {
+      return '<div class="tr" data-id="' + esc(t.id) + '"><div class="q"><b>' + esc(t.nombre) + '</b> · ' + esc(t.detalle) + '<br>' + esc(t.mail) + (t.tel ? ' · ' + esc(t.tel) : '') + ' · reservó el ' + fecha(t.creada) + ' · ' + esc(t.id) +
+        '</div><div class="acc"><span class="tot">' + F.plata(t.total) + '</span><button class="boton chico" data-op="validar" type="button">Validar</button><button class="boton fantasma chico" data-op="rechazar" type="button">Rechazar</button></div></div>';
+    }).join('');
+    $('ventas').innerHTML = r.ultimas.length ? r.ultimas.map(function (v) {
+      return '<div class="it"><div class="q"><b>' + esc(v.nombre) + '</b> · ' + esc(v.detalle) + '<br>' + fecha(v.fecha) + '</div><b>' + F.plata(v.total) + '</b></div>'; }).join('') : '<p class="vacio">Todavía no hay inscripciones.</p>';
+  }
+  $('estadoVenta').addEventListener('click', function (e) {
+    var b = e.target.closest('#toggleVenta'); if (!b) return;
+    if (!D.abierta && !D.mp.conectado && !confirm('Mercado Pago no está conectado: solo se va a poder pagar por transferencia. ¿Abrir igual?')) return;
+    if (D.abierta && !confirm('¿Cerrar la venta? La tienda va a mostrar "La inscripción abre muy pronto".')) return;
+    accion('venta', { abierta: !D.abierta }, b);
+  });
+  $('transf').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var id = b.closest('.tr').getAttribute('data-id'), op = b.getAttribute('data-op'), t = D.transferencias.filter(function (x) { return x.id === id; })[0], extra = { id: id };
+    if (op === 'validar' && !confirm('¿Ya te llegaron ' + F.plata(t.total) + ' de ' + t.nombre + '? Se inscribe y le llega la confirmación con los links.')) return;
+    if (op === 'rechazar') { var m = prompt('¿Por qué se rechaza? (va en el mail, podés dejarlo vacío)', 'No recibimos la transferencia'); if (m === null) return; extra.motivo = m; }
+    accion(op, extra, b, null, op === 'validar' ? 'Validando…' : 'Rechazando…');
+  });
+
+  // ── Sessions ──
+  function pintarSesiones(r) {
+    $('explica').textContent = (r.alCargar ? 'Pegá el link de Meet y tocá Guardar: le llega al instante a cada persona inscripta en ese encuentro. ' : '') + 'El día anterior a las ' + r.horaRec + ' h sale solo un recordatorio individual con el link.';
+    var full = {}; r.sesionesFull.forEach(function (s) { full[s.id] = s; });
     $('sesiones').innerHTML = r.sessions.map(function (s) {
+      var f = full[s.id] || {};
       var rec = s.rec1 ? '<span class="marca ok">Recordatorio ' + esc(s.rec1.replace(/^✓\s*/, '✓ ')) + '</span>' : (s.pasada ? '' : '<span class="marca">Recordatorio: día anterior ' + r.horaRec + ' h</span>');
       var env = s.linkEnv ? '<span class="marca ok">Link enviado ' + esc(s.linkEnv.replace(/^✓\s*/, '✓ ')) + '</span>' : (s.meet ? '<span class="marca">Link cargado</span>' : (s.pasada ? '' : '<span class="marca falta">Falta el link</span>'));
       return '<div class="ses' + (s.pasada ? ' pasada' : '') + '" data-id="' + esc(s.id) + '"><div class="n">' + esc(s.num) + '</div><div>' +
         '<h3>' + esc(s.nombre) + '</h3><div class="meta">' + esc(s.fecha) + ' · ' + esc(s.hora) + ' h · <b>' + s.insc + '</b> inscripto' + (s.insc === 1 ? '' : 's') + ' de ' + s.cupo + '</div>' +
-        '<div class="fila-link"><input type="url" inputmode="url" placeholder="https://meet.google.com/abc-defg-hij" value="' + esc(s.meet) + '"' + (s.pasada ? ' disabled' : '') + '>' +
-        '<button class="boton" type="button"' + (s.pasada ? ' disabled' : '') + '>' + (s.meet ? 'Guardar' : 'Guardar y enviar') + '</button></div>' +
-        '<div class="marcas">' + env + rec + '</div><div class="res"></div></div></div>';
+        '<div class="fila-link"><input data-meet type="url" inputmode="url" placeholder="https://meet.google.com/abc-defg-hij" value="' + esc(s.meet) + '"' + (s.pasada ? ' disabled' : '') + '>' +
+        '<button class="boton chico" data-op="link" type="button"' + (s.pasada ? ' disabled' : '') + '>' + (s.meet ? 'Guardar link' : 'Guardar y enviar') + '</button></div>' +
+        '<div class="marcas">' + env + rec + '</div>' +
+        '<div class="mini"><div><label>Cupo</label><input class="in" data-cupo inputmode="numeric" value="' + esc(f.cupo) + '"></div><div><label>Fecha</label><input class="in" data-dia type="date" value="' + esc(f.dia) + '"></div>' +
+        '<div><label>Hora</label><input class="in" data-hora value="' + esc(f.hora) + '"></div><div class="ancho"><label>Link del material (Drive)</label><input class="in" data-material value="' + esc(f.material || '') + '" placeholder="https://drive.google.com/…"></div>' +
+        '<div class="botones"><button class="boton fantasma chico" data-op="sesion" type="button">Guardar cambios</button><button class="boton fantasma chico" data-op="material" type="button"' + (f.material ? '' : ' disabled title="Primero cargá y guardá el link del material"') + '>Mandar material</button></div></div>' +
+        '<div class="res"></div></div></div>';
     }).join('');
-    // Transferencias
-    $('bloqueTr').hidden = !(r.transferencias && r.transferencias.length);
-    $('transf').innerHTML = (r.transferencias || []).map(function (t) {
-      var d = t.creada ? new Date(t.creada) : null;
-      return '<div class="tr" data-id="' + esc(t.id) + '"><div class="q"><b>' + esc(t.nombre) + '</b> · ' + esc(t.detalle) + '<br>' + esc(t.mail) + (t.tel ? ' · ' + esc(t.tel) : '') +
-        (d ? ' · reservó el ' + d.toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) : '') + ' · ' + esc(t.id) +
-        '<div class="res"></div></div><div class="acc"><span class="tot">' + F.plata(t.total) + '</span><button class="boton" data-op="validar" type="button">Validar</button><button class="boton fantasma" data-op="rechazar" type="button">Rechazar</button></div></div>';
-    }).join('');
-    // Precios
-    var et = r.etapas, nom = et.nombres;
-    $('precios').innerHTML = '<div class="scroll-x"><table class="tabla-p"><tr><th></th>' + nom.map(function (x, i) { return '<th class="' + (i === et.actual ? 'hoy' : '') + '">' + esc(x) + (i === et.actual ? ' (hoy)' : '') + '</th>'; }).join('') + '<th class="act-col">A la venta</th></tr>' +
-      r.precios.map(function (t) {
-        return '<tr data-id="' + esc(t.id) + '"><td>' + esc(t.nombre) + '</td>' + t.p.map(function (v) { return '<td><input type="text" inputmode="numeric" value="' + (v ? Number(v).toLocaleString('es-AR') : '') + '"></td>'; }).join('') +
-          '<td class="act-col"><input type="checkbox"' + (t.activo ? ' checked' : '') + '></td></tr>';
-      }).join('') + '</table></div>' +
-      '<div class="fechas"><div class="campo"><label>' + esc(nom[0]) + ' hasta el día</label><input type="date" id="fe1" value="' + esc(et.e1) + '"></div>' +
-      '<div class="campo"><label>' + esc(nom[1]) + ' hasta el día</label><input type="date" id="fe2" value="' + esc(et.e2) + '"></div>' +
-      '<div class="campo"><label>Descuento por transferencia (%)</label><input type="text" inputmode="numeric" id="fdesc" value="' + esc(r.desc) + '"' + (r.transfOn ? '' : ' placeholder="Falta el alias en Ajustes"') + '></div></div>' +
-      '<div style="display:flex;gap:14px;align-items:center;margin-top:18px;flex-wrap:wrap"><button class="boton" id="guardarPrecios" type="button">Guardar precios</button><span class="res" id="resPrecios" style="margin:0"></span></div>';
-    var n = r.numeros;
-    $('nums').innerHTML = [['Personas', n.personas], ['Inscripciones', n.inscripciones], ['Recaudado', F.plata(n.recaudado)], ['Transf. a validar', n.validar || 0]].map(function (x, i) {
-      return '<div class="num' + (i === 3 && x[1] > 0 ? ' alerta' : '') + '"><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>';
-    }).join('');
-    $('ventas').innerHTML = r.ultimas.length ? r.ultimas.map(function (v) {
-      var d = v.fecha ? new Date(v.fecha) : null;
-      return '<div class="v"><span>' + (d ? d.toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) : '') + '</span>' +
-        '<span><b style="font-weight:700">' + esc(v.nombre) + '</b> · ' + esc(v.detalle) + '</span><b>' + F.plata(v.total) + '</b></div>';
-    }).join('') : '<p style="color:var(--tenue)">Todavía no hay inscripciones.</p>';
   }
-
   $('sesiones').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
-    var card = b.closest('.ses'), id = card.getAttribute('data-id'), input = card.querySelector('input'), res = card.querySelector('.res');
-    var url = input.value.trim(), s = datos.sessions.filter(function (x) { return x.id === id; })[0];
-    res.className = 'res'; res.textContent = '';
-    if (url && !/^https:\/\/meet\.google\.com\/\S+$/.test(url) && !/^https:\/\/[\w.-]*zoom\.us\/\S+$/.test(url)) { res.className = 'res mal'; res.textContent = 'Pegá el link completo de Meet (https://meet.google.com/…).'; return; }
-    if (url === (s.meet || '')) { res.className = 'res'; res.textContent = 'Es el mismo link que ya estaba.'; return; }
-    if (url && datos.alCargar && s.insc > 0 && !confirm('Se lo vamos a mandar por mail a ' + s.insc + ' persona' + (s.insc === 1 ? '' : 's') + (s.meet ? ' (como link nuevo)' : '') + '. ¿Seguimos?')) return;
-    b.disabled = true; input.disabled = true; var txt = b.textContent; b.textContent = 'Enviando…';
-    entrar('link', { id: id, url: url }).then(function (r) { pintar(r); var c = document.querySelector('.ses[data-id="' + id + '"] .res'); if (c) { c.className = 'res ok'; c.textContent = r.msg; } })
-      .catch(function (x) { b.disabled = false; input.disabled = false; b.textContent = txt; res.className = 'res mal'; res.textContent = F.msg(x); });
+    var card = b.closest('.ses'), id = card.getAttribute('data-id'), op = b.getAttribute('data-op'), s = D.sessions.filter(function (x) { return x.id === id; })[0];
+    var salida = function () { return document.querySelector('.ses[data-id="' + id + '"] .res'); };
+    if (op === 'link') {
+      var url = card.querySelector('[data-meet]').value.trim();
+      if (url && !/^https:\/\/(meet\.google\.com|[\w.-]*zoom\.us)\/\S+$/.test(url)) return res(salida(), false, 'Pegá el link completo de Meet (https://meet.google.com/…).');
+      if (url === (s.meet || '')) return res(salida(), false, 'Es el mismo link que ya estaba.');
+      if (url && D.alCargar && s.insc > 0 && !confirm('Se lo vamos a mandar por mail a ' + s.insc + ' persona' + (s.insc === 1 ? '' : 's') + (s.meet ? ' (como link nuevo)' : '') + '. ¿Seguimos?')) return;
+      return accion('link', { id: id, url: url }, b, salida, 'Enviando…');
+    }
+    if (op === 'sesion') return accion('sesion', { id: id, cupo: card.querySelector('[data-cupo]').value, dia: card.querySelector('[data-dia]').value, hora: card.querySelector('[data-hora]').value.trim(), material: card.querySelector('[data-material]').value.trim() }, b, salida);
+    if (op === 'material') { if (!confirm('¿Mandar el material de ' + s.num + ' ' + s.nombre + ' a sus ' + s.insc + ' inscriptos?')) return; return accion('material', { id: id }, b, salida, 'Enviando…'); }
   });
 
-  $('transf').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || b.disabled) return;
-    var card = b.closest('.tr'), id = card.getAttribute('data-id'), op = b.getAttribute('data-op'), t = datos.transferencias.filter(function (x) { return x.id === id; })[0], extra = { id: id };
-    if (op === 'validar' && !confirm('¿Ya te llegaron ' + F.plata(t.total) + ' de ' + t.nombre + '? Se inscribe y le llega la confirmación con los links.')) return;
-    if (op === 'rechazar') { var m = prompt('¿Por qué se rechaza? (se lo decimos en el mail, podés dejarlo vacío)', 'No recibimos la transferencia'); if (m === null) return; extra.motivo = m; }
-    card.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); b.textContent = op === 'validar' ? 'Validando…' : 'Rechazando…';
-    entrar(op, extra).then(function (r) { pintar(r); alert(r.msg); }).catch(function (x) { pintar(datos); alert(F.msg(x)); });
-  });
+  // ── Precios ──
+  function pintarPrecios(r) {
+    var et = r.etapas, nom = et.nombres;
+    $('precios').innerHTML = '<div class="scroll-x"><table class="tabla-p"><tr><th></th>' + nom.map(function (x, i) { return '<th class="' + (i === et.actual ? 'hoy' : '') + '">' + esc(x) + (i === et.actual ? ' (hoy)' : '') + '</th>'; }).join('') + '<th class="c">A la venta</th></tr>' +
+      r.precios.map(function (t) {
+        return '<tr data-id="' + esc(t.id) + '"><td>' + esc(t.nombre) + '</td>' + t.p.map(function (v) { return '<td><input type="text" inputmode="numeric" value="' + (v ? Number(v).toLocaleString('es-AR') : '') + '"></td>'; }).join('') +
+          '<td class="c"><input type="checkbox"' + (t.activo ? ' checked' : '') + '></td></tr>'; }).join('') + '</table></div>' +
+      '<div class="fechas"><div class="campo"><label>' + esc(nom[0]) + ' hasta el día</label><input type="date" id="fe1" value="' + esc(et.e1) + '"></div>' +
+      '<div class="campo"><label>' + esc(nom[1]) + ' hasta el día</label><input type="date" id="fe2" value="' + esc(et.e2) + '"></div>' +
+      '<div class="campo"><label>Descuento por transferencia (%)</label><input type="text" inputmode="numeric" id="fdesc" value="' + esc(r.desc) + '"></div></div>' +
+      (r.transfOn ? '' : '<p style="color:var(--rojo);font-size:14px;margin:12px 0 0">La transferencia no se ofrece todavía: falta el alias o CBU en Ajustes → Transferencias.</p>') +
+      '<div style="display:flex;gap:14px;align-items:center;margin-top:18px;flex-wrap:wrap"><button class="boton" id="guardarPrecios" type="button">Guardar precios</button><span class="res" id="resPrecios" style="margin:0"></span></div>';
+  }
   $('precios').addEventListener('click', function (e) {
-    if (!e.target.closest('#guardarPrecios')) return;
-    var b = $('guardarPrecios'), tipos = [];
-    document.querySelectorAll('.tabla-p tr[data-id]').forEach(function (tr) {
-      var v = tr.querySelectorAll('input[type=text]'); tipos.push({ id: tr.getAttribute('data-id'), p1: v[0].value, p2: v[1].value, p3: v[2].value, activo: tr.querySelector('input[type=checkbox]').checked });
+    var b = e.target.closest('#guardarPrecios'); if (!b) return; var tipos = [];
+    document.querySelectorAll('.tabla-p tr[data-id]').forEach(function (tr) { var v = tr.querySelectorAll('input[type=text]'); tipos.push({ id: tr.getAttribute('data-id'), p1: v[0].value, p2: v[1].value, p3: v[2].value, activo: tr.querySelector('input[type=checkbox]').checked }); });
+    accion('precios', { tipos: tipos, etapas: { e1: $('fe1').value, e2: $('fe2').value }, desc: $('fdesc').value }, b, function () { return $('resPrecios'); });
+  });
+
+  // ── Inscriptos ──
+  function pintarInscriptos() {
+    var r = D, sel = $('filtroSes').value;
+    $('filtroSes').innerHTML = '<option value="">Todas las Sessions</option>' + r.sessions.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.num + ' ' + s.nombre) + '</option>'; }).join('') + '<option value="ANUL">Dados de baja</option>';
+    $('filtroSes').value = sel;
+    var tipoSel = $('aTipo').value;
+    $('aTipo').innerHTML = r.precios.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.nombre) + '</option>'; }).join('');
+    if (tipoSel) $('aTipo').value = tipoSel;
+    if (!$('aMedio').options.length) $('aMedio').innerHTML = r.medios.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('');
+    filtrar();
+  }
+  function filtrar() {
+    var q = $('busca').value.trim().toLowerCase(), sel = $('filtroSes').value;
+    var l = D.inscriptos.filter(function (x) {
+      if (sel === 'ANUL') { if (x.estado !== 'Anulada') return false; } else { if (x.estado === 'Anulada' && !q) return false; if (sel && x.sessions.indexOf(sel) < 0) return false; }
+      return !q || (x.nombre + ' ' + x.mail + ' ' + (x.tel || '') + ' ' + x.orden).toLowerCase().indexOf(q) >= 0;
     });
-    b.disabled = true; b.textContent = 'Guardando…';
-    entrar('precios', { tipos: tipos, etapas: { e1: $('fe1').value, e2: $('fe2').value }, desc: $('fdesc').value }).then(function (r) { pintar(r); $('resPrecios').className = 'res ok'; $('resPrecios').textContent = r.msg; })
-      .catch(function (x) { b.disabled = false; b.textContent = 'Guardar precios'; $('resPrecios').className = 'res mal'; $('resPrecios').textContent = F.msg(x); });
+    $('cuentaIns').textContent = l.length + ' inscripcion' + (l.length === 1 ? '' : 'es');
+    $('listaIns').innerHTML = l.length ? l.slice(0, 300).map(function (x) {
+      return '<div class="it' + (x.estado === 'Anulada' ? ' anul' : '') + '" data-cod="' + esc(x.cod) + '" data-orden="' + esc(x.orden) + '"><div class="q"><b>' + esc(x.nombre) + '</b> · ' + esc(x.tipo) + (x.estado === 'Anulada' ? ' · DADO DE BAJA' : '') +
+        '<br>' + esc(x.mail) + (x.tel ? ' · ' + esc(x.tel) : '') + ' · ' + F.plata(x.precio) + ' · ' + esc(x.orden) + '</div>' +
+        (x.estado === 'Anulada' ? '' : '<div class="acc"><button class="link-btn" data-op="reenviar" type="button">Reenviar mail</button><button class="link-btn peligro" data-op="anular" type="button">Dar de baja</button></div>') + '</div>';
+    }).join('') : '<p class="vacio">No hay inscripciones con ese filtro.</p>';
+  }
+  $('busca').addEventListener('input', filtrar);
+  $('filtroSes').addEventListener('change', filtrar);
+  $('listaIns').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var it = b.closest('.it'), op = b.getAttribute('data-op');
+    if (op === 'reenviar') return accion('reenviar', { orden: it.getAttribute('data-orden') }, b, null, 'Enviando…');
+    if (op === 'anular') { var m = prompt('Se da de baja y se libera el lugar (la devolución de plata, si corresponde, se hace aparte). Motivo:', ''); if (m === null) return; accion('anular', { cod: it.getAttribute('data-cod'), motivo: m }, b, null, 'Dando de baja…'); }
+  });
+  $('abrirAlta').addEventListener('click', function () { $('cajaAlta').hidden = !$('cajaAlta').hidden; if (!$('cajaAlta').hidden) $('aNombre').focus(); });
+  $('guardarAlta').addEventListener('click', function () {
+    var b = $('guardarAlta');
+    accion('alta', { alta: { nombre: $('aNombre').value, mail: $('aMail').value, tel: $('aTel').value, tipo: $('aTipo').value, cobrado: $('aCobrado').value, medio: $('aMedio').value } }, b, function () { return $('resAlta'); }, 'Inscribiendo…')
+      .then(function (r) { if (r) ['aNombre', 'aMail', 'aTel', 'aCobrado'].forEach(function (k) { $(k).value = ''; }); libre(b); });
+  });
+
+  // ── Facturación ──
+  function pintarFacturas(r) {
+    var pend = r.facturar.filter(function (f) { return !f.facturada; });
+    $('cuentaFac').textContent = r.facturar.length ? pend.length + ' sin facturar de ' + r.facturar.length + ' compras pagadas.' : 'Cuando entren pagos aparecen acá con los datos para la factura.';
+    $('listaFac').innerHTML = r.facturar.map(function (f) {
+      return '<div class="it" data-orden="' + esc(f.orden) + '"><div class="q"><b>' + esc(f.razon) + '</b> · ' + esc(f.iva) + ' · ' + esc(f.doc) + (f.domicilio ? ' · ' + esc(f.domicilio) : '') +
+        '<br>' + esc(f.detalle) + ' · <b style="font-size:14px">' + F.plata(f.total) + '</b> · ' + esc(f.mail) + ' · ' + fecha(f.fecha) + '</div>' +
+        '<div class="acc" style="align-items:center"><input class="in" data-nro placeholder="N° de factura" value="' + esc(f.nro) + '" style="width:150px;padding:8px 10px;font-size:14px">' +
+        '<button class="link-btn" data-op="facturada" type="button" style="' + (f.facturada ? 'border-color:var(--lima);color:var(--lima)' : '') + '">' + (f.facturada ? '✓ Facturada' : 'Marcar facturada') + '</button></div></div>';
+    }).join('');
+  }
+  $('listaFac').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var it = b.closest('.it'), orden = it.getAttribute('data-orden'), f = D.facturar.filter(function (x) { return x.orden === orden; })[0];
+    accion('facturada', { orden: orden, facturada: !f.facturada, nro: it.querySelector('[data-nro]').value }, b, null, '…');
+  });
+
+  // ── Ajustes ──
+  function pintarAjustes(r) {
+    $('mpTxt').textContent = r.mp.conectado ? ('Conectado' + (r.mp.cuenta ? ' con ' + r.mp.cuenta : '') + (r.mp.prueba ? ' (PRUEBA)' : ' (REAL)') + ' · token terminado en ' + r.mp.fin + '. Para cambiarlo, pegá otro.') :
+      'Sin conectar. Adri lo saca en mercadopago.com.ar/developers → Tus integraciones → Credenciales.';
+    var por = {}; r.ajustes.forEach(function (a) { por[a.k] = a; });
+    $('ajustes').innerHTML = GRUPOS.map(function (g) {
+      return '<div class="caja grupo"><h3>' + esc(g[0]) + '</h3><div class="grid-aj">' + g[1].filter(function (k) { return por[k]; }).map(function (k) {
+        var a = por[k];
+        if (a.tipo === 'bool') return '<div class="chk ancho"><input type="checkbox" id="aj_' + k + '" data-k="' + k + '"' + (a.v === true ? ' checked' : '') + '><label for="aj_' + k + '">' + esc(et(a.et)) + '</label></div>';
+        var largo = LARGOS.indexOf(k) >= 0;
+        return '<div class="' + (largo ? 'ancho' : '') + '"><label for="aj_' + k + '">' + esc(et(a.et)) + '</label>' + (largo ? '<textarea class="in" rows="2" id="aj_' + k + '" data-k="' + k + '">' + esc(a.v) + '</textarea>' :
+          '<input class="in" id="aj_' + k + '" data-k="' + k + '"' + (a.tipo === 'num' ? ' inputmode="numeric"' : '') + ' value="' + esc(a.v) + '">') + '</div>';
+      }).join('') + '</div></div>';
+    }).join('');
+  }
+  $('guardarAj').addEventListener('click', function () {
+    var v = {}, b = $('guardarAj');
+    document.querySelectorAll('#ajustes [data-k]').forEach(function (el) {
+      var k = el.getAttribute('data-k'), a = D.ajustes.filter(function (x) { return x.k === k; })[0], val = el.type === 'checkbox' ? el.checked : el.value;
+      if (String(val) !== String(a.v == null ? '' : a.v)) v[k] = val;
+    });
+    if (!Object.keys(v).length) return res($('resAj'), true, 'No hay cambios para guardar.');
+    accion('ajustes', { valores: v }, b, function () { return $('resAj'); }).then(function () { libre(b); });
+  });
+  $('guardarToken').addEventListener('click', function () {
+    var t = $('mpToken').value.trim(); if (!t) return res($('resToken'), false, 'Pegá el token primero.');
+    accion('token', { token: t }, $('guardarToken'), function () { return $('resToken'); }, 'Conectando…').then(function () { $('mpToken').value = ''; libre($('guardarToken')); });
+  });
+  $('cambiarClave').addEventListener('click', function () {
+    var n = $('nuevaClave').value; if (n.length < 6) return res($('resClave'), false, 'Mínimo 6 caracteres.');
+    var b = $('cambiarClave'); ocupado(b);
+    api('clave', { nueva: n }).then(function (r) { clave = n; try { sessionStorage.setItem('es_consola', n); } catch (x) { } $('nuevaClave').value = ''; libre(b); res($('resClave'), true, r.msg); })
+      .catch(function (x) { libre(b); res($('resClave'), false, F.msg(x)); });
   });
 
   if (clave) cargar(); else mostrarLogin();
