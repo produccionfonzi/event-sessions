@@ -53,6 +53,25 @@
       try { localStorage.removeItem('es_ultima'); } catch (x) { }
       return;
     }
+    if (r.estado === 'A validar' && r.transferencia) {
+      var t = r.transferencia, dato = function (k, v) { return v ? '<div class="d"><div><small>' + k + '</small><b>' + esc(v) + '</b></div><button class="copiar" type="button" data-c="' + esc(v) + '">Copiar</button></div>' : ''; };
+      var envio = t.whatsapp ? '<a class="cta-hero" target="_blank" rel="noopener" href="https://wa.me/' + esc(t.whatsapp) + '?text=' + encodeURIComponent(t.mensaje) + '">Mandar el comprobante por WhatsApp</a>'
+        : (t.mail ? '<p style="color:var(--suave)">Mandá el comprobante a <b style="color:var(--texto)">' + esc(t.mail) + '</b> (o respondé el mail que te mandamos).</p>' : '<p style="color:var(--suave)">Respondé el mail que te mandamos con el comprobante.</p>');
+      $('contenido').innerHTML = cabeza('⏳', 'espera', 'Tu lugar está<br>reservado', 'Falta un paso, ' + nom + ': transferí y mandanos el comprobante. Cuando lo validemos te llega la confirmación con los links de Meet.') +
+        '<div class="angosto"><p class="rotulo">Datos para transferir</p><div class="datos-tr">' + dato('Total (' + t.desc + '% off incluido)', F.plata(t.total)) + dato('Alias', t.alias) + dato('CBU / CVU', t.cbu) +
+        (t.titular ? '<div class="d"><div><small>Titular</small><b>' + esc(t.titular) + '</b></div></div>' : '') + (t.banco ? '<div class="d"><div><small>Banco</small><b>' + esc(t.banco) + '</b></div></div>' : '') + '</div>' +
+        '<div style="text-align:center;margin-top:24px">' + envio + '</div>' +
+        '<p style="color:var(--tenue);font-size:13px;margin-top:22px;text-align:center">Orden ' + esc(r.orden) + ' · ' + esc(r.detalle) + '<br>También te mandamos estos datos por mail.</p></div>';
+      $('contenido').querySelectorAll('.copiar').forEach(function (b) { b.addEventListener('click', function () {
+        var v = b.getAttribute('data-c').replace(/^\$/, '').replace(/\./g, ''); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = '¡Copiado!'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1800); }).catch(function () { prompt('Copialo de acá:', v); });
+      }); });
+      return;
+    }
+    if (r.estado === 'Rechazada') {
+      $('contenido').innerHTML = cabeza('!', 'mal', 'Reserva<br>cancelada', 'No pudimos validar la transferencia y liberamos el lugar. Si ya pagaste, escribinos y lo resolvemos.') +
+        '<div style="text-align:center"><a class="cta-hero" href="./#tienda">Volver a la inscripción</a></div>';
+      return;
+    }
     if (r.estado === 'Pendiente') {
       var rechazado = /rejected|failure|null/.test(estadoMP);
       if (!rechazado && intentos < 24) { // ~2 minutos esperando la confirmación

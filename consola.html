@@ -14,6 +14,7 @@
 <style>
   .login { max-width: 420px; margin: 12vh auto 0; }
   .login .h2 { text-align: center; }
+  @media (max-width: 700px) { .tr { grid-template-columns: 1fr; } .fechas { grid-template-columns: 1fr; } }
   .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
   .num { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 16px 18px; }
   .num small { display: block; font-size: 12px; letter-spacing: 1.5px; font-weight: 800; color: var(--tenue); text-transform: uppercase; }
@@ -39,6 +40,22 @@
   .ventas .v { display: grid; grid-template-columns: 90px 1fr auto; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--borde); font-size: 14px; }
   .ventas .v span:first-child { color: var(--tenue); }
   .ventas .v b { white-space: nowrap; }
+  .tr { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; background: var(--panel); border: 1px solid rgba(212,245,60,.35); border-radius: 18px; padding: 16px 20px; margin-bottom: 10px; }
+  .tr .q { font-size: 14px; color: var(--suave); } .tr .q b { color: var(--texto); font-size: 16px; }
+  .tr .acc { display: flex; gap: 8px; align-items: center; } .tr .tot { font-size: 20px; font-weight: 800; margin-right: 8px; }
+  .tr .boton { padding: 11px 18px; font-size: 14px; }
+  .tabla-p { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tabla-p th { text-align: left; color: var(--tenue); font-weight: 700; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; padding: 0 6px 10px; }
+  .tabla-p td { padding: 6px; border-top: 1px solid var(--borde); }
+  .tabla-p td:first-child { font-weight: 700; }
+  .tabla-p input[type=text] { width: 100%; min-width: 90px; background: var(--negro); border: 1px solid var(--borde2); border-radius: 10px; padding: 10px; color: var(--texto); font-size: 15px; font-family: inherit; text-align: right; }
+  .tabla-p input:focus { outline: none; border-color: var(--lima); }
+  .tabla-p th.act-col, .tabla-p td.act-col { text-align: center; }
+  .tabla-p input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--lima); }
+  .tabla-p th.hoy { color: var(--lima); }
+  .fechas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .fechas input { background: var(--negro); border: 1px solid var(--borde2); border-radius: 10px; padding: 10px; color: var(--texto); font-size: 15px; font-family: inherit; width: 100%; color-scheme: dark; }
+  .scroll-x { overflow-x: auto; }
   .barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 34px 0 22px; flex-wrap: wrap; }
   .barra .h2 { margin: 0; }
   @media (max-width: 700px) { .nums { grid-template-columns: repeat(2, 1fr); } .ses { grid-template-columns: 1fr; gap: 6px; } .fila-link { flex-direction: column; } .ventas .v { grid-template-columns: 1fr auto; } .ventas .v span:first-child { grid-column: 1 / -1; } }
@@ -62,6 +79,15 @@
     <div class="estado-venta" id="estadoVenta"></div>
     <p style="color:var(--suave);margin:-6px 0 20px;max-width:720px" id="explica"></p>
     <div id="sesiones"></div>
+
+    <div id="bloqueTr" hidden>
+      <div class="barra"><h2 class="h2">Transferencias <em>a validar.</em></h2></div>
+      <p style="color:var(--suave);margin:-6px 0 18px">Cuando veas la plata en la cuenta, tocá Validar: se inscribe y le llega la confirmación con los links.</p>
+      <div id="transf"></div>
+    </div>
+
+    <div class="barra"><h2 class="h2">Precios <em>y etapas.</em></h2></div>
+    <div class="caja" id="precios"></div>
 
     <div class="barra"><h2 class="h2">Los <em>números.</em></h2></div>
     <div class="nums" id="nums"></div>
@@ -117,8 +143,27 @@
         '<button class="boton" type="button"' + (s.pasada ? ' disabled' : '') + '>' + (s.meet ? 'Guardar' : 'Guardar y enviar') + '</button></div>' +
         '<div class="marcas">' + env + rec + '</div><div class="res"></div></div></div>';
     }).join('');
+    // Transferencias
+    $('bloqueTr').hidden = !(r.transferencias && r.transferencias.length);
+    $('transf').innerHTML = (r.transferencias || []).map(function (t) {
+      var d = t.creada ? new Date(t.creada) : null;
+      return '<div class="tr" data-id="' + esc(t.id) + '"><div class="q"><b>' + esc(t.nombre) + '</b> · ' + esc(t.detalle) + '<br>' + esc(t.mail) + (t.tel ? ' · ' + esc(t.tel) : '') +
+        (d ? ' · reservó el ' + d.toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) : '') + ' · ' + esc(t.id) +
+        '<div class="res"></div></div><div class="acc"><span class="tot">' + F.plata(t.total) + '</span><button class="boton" data-op="validar" type="button">Validar</button><button class="boton fantasma" data-op="rechazar" type="button">Rechazar</button></div></div>';
+    }).join('');
+    // Precios
+    var et = r.etapas, nom = et.nombres;
+    $('precios').innerHTML = '<div class="scroll-x"><table class="tabla-p"><tr><th></th>' + nom.map(function (x, i) { return '<th class="' + (i === et.actual ? 'hoy' : '') + '">' + esc(x) + (i === et.actual ? ' (hoy)' : '') + '</th>'; }).join('') + '<th class="act-col">A la venta</th></tr>' +
+      r.precios.map(function (t) {
+        return '<tr data-id="' + esc(t.id) + '"><td>' + esc(t.nombre) + '</td>' + t.p.map(function (v) { return '<td><input type="text" inputmode="numeric" value="' + (v ? Number(v).toLocaleString('es-AR') : '') + '"></td>'; }).join('') +
+          '<td class="act-col"><input type="checkbox"' + (t.activo ? ' checked' : '') + '></td></tr>';
+      }).join('') + '</table></div>' +
+      '<div class="fechas"><div class="campo"><label>' + esc(nom[0]) + ' hasta el día</label><input type="date" id="fe1" value="' + esc(et.e1) + '"></div>' +
+      '<div class="campo"><label>' + esc(nom[1]) + ' hasta el día</label><input type="date" id="fe2" value="' + esc(et.e2) + '"></div>' +
+      '<div class="campo"><label>Descuento por transferencia (%)</label><input type="text" inputmode="numeric" id="fdesc" value="' + esc(r.desc) + '"' + (r.transfOn ? '' : ' placeholder="Falta el alias en Ajustes"') + '></div></div>' +
+      '<div style="display:flex;gap:14px;align-items:center;margin-top:18px;flex-wrap:wrap"><button class="boton" id="guardarPrecios" type="button">Guardar precios</button><span class="res" id="resPrecios" style="margin:0"></span></div>';
     var n = r.numeros;
-    $('nums').innerHTML = [['Personas', n.personas], ['Inscripciones', n.inscripciones], ['Recaudado', F.plata(n.recaudado)], ['Para revisar', n.revisar]].map(function (x, i) {
+    $('nums').innerHTML = [['Personas', n.personas], ['Inscripciones', n.inscripciones], ['Recaudado', F.plata(n.recaudado)], ['Transf. a validar', n.validar || 0]].map(function (x, i) {
       return '<div class="num' + (i === 3 && x[1] > 0 ? ' alerta' : '') + '"><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>';
     }).join('');
     $('ventas').innerHTML = r.ultimas.length ? r.ultimas.map(function (v) {
@@ -139,6 +184,25 @@
     b.disabled = true; input.disabled = true; var txt = b.textContent; b.textContent = 'Enviando…';
     entrar('link', { id: id, url: url }).then(function (r) { pintar(r); var c = document.querySelector('.ses[data-id="' + id + '"] .res'); if (c) { c.className = 'res ok'; c.textContent = r.msg; } })
       .catch(function (x) { b.disabled = false; input.disabled = false; b.textContent = txt; res.className = 'res mal'; res.textContent = F.msg(x); });
+  });
+
+  $('transf').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    var card = b.closest('.tr'), id = card.getAttribute('data-id'), op = b.getAttribute('data-op'), t = datos.transferencias.filter(function (x) { return x.id === id; })[0], extra = { id: id };
+    if (op === 'validar' && !confirm('¿Ya te llegaron ' + F.plata(t.total) + ' de ' + t.nombre + '? Se inscribe y le llega la confirmación con los links.')) return;
+    if (op === 'rechazar') { var m = prompt('¿Por qué se rechaza? (se lo decimos en el mail, podés dejarlo vacío)', 'No recibimos la transferencia'); if (m === null) return; extra.motivo = m; }
+    card.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); b.textContent = op === 'validar' ? 'Validando…' : 'Rechazando…';
+    entrar(op, extra).then(function (r) { pintar(r); alert(r.msg); }).catch(function (x) { pintar(datos); alert(F.msg(x)); });
+  });
+  $('precios').addEventListener('click', function (e) {
+    if (!e.target.closest('#guardarPrecios')) return;
+    var b = $('guardarPrecios'), tipos = [];
+    document.querySelectorAll('.tabla-p tr[data-id]').forEach(function (tr) {
+      var v = tr.querySelectorAll('input[type=text]'); tipos.push({ id: tr.getAttribute('data-id'), p1: v[0].value, p2: v[1].value, p3: v[2].value, activo: tr.querySelector('input[type=checkbox]').checked });
+    });
+    b.disabled = true; b.textContent = 'Guardando…';
+    entrar('precios', { tipos: tipos, etapas: { e1: $('fe1').value, e2: $('fe2').value }, desc: $('fdesc').value }).then(function (r) { pintar(r); $('resPrecios').className = 'res ok'; $('resPrecios').textContent = r.msg; })
+      .catch(function (x) { b.disabled = false; b.textContent = 'Guardar precios'; $('resPrecios').className = 'res mal'; $('resPrecios').textContent = F.msg(x); });
   });
 
   if (clave) cargar(); else mostrarLogin();

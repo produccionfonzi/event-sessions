@@ -180,6 +180,21 @@ section { padding: 34px 0; }
 .resumen .total b { font-size: 30px; letter-spacing: -.5px; }
 .resumen .nota { font-size: 13px; color: var(--tenue); margin-top: 6px; }
 .resumen .boton { width: 100%; margin-top: 18px; }
+.medios { display: grid; gap: 8px; margin-top: 16px; }
+.medio { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: start; border: 1px solid var(--borde2); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, background .15s; }
+.medio:has(input:checked) { border-color: var(--lima); background: var(--limaT); }
+.medio input { width: 18px; height: 18px; accent-color: var(--lima); margin: 2px 0 0; }
+.medio b { display: block; font-size: 15px; }
+.medio small { display: block; color: var(--tenue); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+.medio em { font-style: normal; font-weight: 800; white-space: nowrap; }
+.medio .off { font-style: normal; background: var(--lima); color: var(--negro); font-size: 11px; padding: 2px 7px; border-radius: 10px; margin-left: 4px; vertical-align: 1px; }
+.datos-tr { background: var(--panel); border: 1px solid var(--borde2); border-radius: 20px; padding: 8px 22px; margin-top: 10px; }
+.datos-tr .d { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--borde); }
+.datos-tr .d:last-child { border-bottom: 0; }
+.datos-tr .d small { display: block; color: var(--tenue); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; }
+.datos-tr .d b { font-size: 19px; word-break: break-all; }
+.copiar { border: 1px solid var(--borde2); background: transparent; color: var(--texto); border-radius: 20px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.copiar.ok { border-color: var(--lima); color: var(--lima); }
 .mp { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--tenue); margin-top: 10px; }
 .error { background: rgba(255, 122, 107, .12); border: 1px solid rgba(255, 122, 107, .4); color: #FFC4BC; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-top: 14px; display: none; }
 .error.ver { display: block; }

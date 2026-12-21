@@ -96,9 +96,13 @@
             <div id="lineas"></div>
             <div class="total"><span>Total</span><b id="total">$0</b></div>
             <p class="nota" id="notaEtapa"></p>
+            <div class="medios" id="medios" hidden>
+              <label class="medio"><input type="radio" name="medio" value="mp" checked><span><b>Mercado Pago</b><small>Tarjeta, débito o dinero en cuenta. Confirmación al instante.</small></span><em id="precioMp"></em></label>
+              <label class="medio"><input type="radio" name="medio" value="transferencia"><span><b>Transferencia <i class="off" id="offTxt"></i></b><small>Te reservamos el lugar y te pasamos los datos. Se confirma cuando validamos el pago.</small></span><em id="precioTr"></em></label>
+            </div>
             <label class="check" style="margin-top:16px"><input type="checkbox" id="acepta"><span id="condiciones"></span></label>
             <button class="boton" id="pagar" type="submit">Ir a pagar</button>
-            <div class="mp">🔒 Pagás seguro con Mercado Pago</div>
+            <div class="mp" id="mpNota">🔒 Pagás seguro con Mercado Pago</div>
             <div class="error" id="error"></div>
           </div>
         </div>
@@ -117,7 +121,7 @@
       <details><summary>¿Puedo comprar solo algunos encuentros?</summary><p>Sí. Cada encuentro se vende por separado hasta el día que se da. El pase completo incluye los cuatro y sale menos que comprarlos sueltos.</p></details>
       <details><summary>¿Qué material me llevo?</summary><p>Modelos de planillas, plantillas y checklists para aplicar directo en tus eventos. Te llegan por mail después de cada encuentro.</p></details>
       <details><summary>¿Puedo inscribir a alguien de mi equipo?</summary><p>Sí. En una misma compra podés sumar varias personas; a cada una le llega su propio link.</p></details>
-      <details><summary>¿Cómo pago?</summary><p>Con Mercado Pago: tarjeta de crédito o débito, dinero en cuenta o cuotas, según lo que tengas disponible. Si preferís transferencia, escribinos y te inscribimos a mano.</p></details>
+      <details><summary>¿Cómo pago?</summary><p>Con Mercado Pago: tarjeta de crédito o débito, dinero en cuenta o cuotas, según lo que tengas disponible. También podés pagar por transferencia con 10% de descuento: te reservamos el lugar y se confirma cuando validamos el pago.</p></details>
     </div>
   </div>
 </section>
@@ -153,6 +157,7 @@
       abierta: true, maxCompra: 4, pideFactura: true, condIva: ['Consumidor Final', 'Monotributista', 'Responsable Inscripto', 'Exento'],
       etapa: { actual: 0, nombre: 'Preventa', fin: ar('2027-01-10', '23:59') + 59999, siguiente: 'Segunda etapa' }, etapas: [{ nombre: 'Preventa', hasta: '10/1' }, { nombre: 'Segunda etapa', hasta: '24/1' }, { nombre: 'Precio final', hasta: '' }],
       sessions: ses.map(function (s) { return { id: s[0], num: s[1], nombre: s[2], bajada: s[3], dia: s[4], fecha: s[5], corta: s[6], hora: '18:00', inicio: ar(s[4], '18:00'), pasada: false, quedan: s[0] === 'S1' ? 4 : 150 }; }),
+      transferencia: { desc: 10 }, mp: true,
       tipos: [{ id: 'PASE', nombre: 'Pase completo', desc: 'Los 4 encuentros + todo el material de trabajo', incluye: ['S1', 'S2', 'S3', 'S4'], precio: 160000, siguiente: 190000, separado: 220000, disp: 4, pocos: true, estado: 'venta', destacado: true },
         { id: 'S1', nombre: '#1 Honorarios', desc: 'Cuánto cobrar y cuánto te queda en cada evento', incluye: ['S1'], precio: 70000, siguiente: 80000, separado: 0, disp: 4, pocos: true, estado: 'venta' },
         { id: 'S2', nombre: '#2 Running y timing', desc: 'La estructura que hace que una fiesta fluya', incluye: ['S2'], precio: 50000, siguiente: 60000, separado: 0, disp: 150, estado: 'venta' },
@@ -288,12 +293,27 @@
   $('personas').addEventListener('change', function (e) {
     if (e.target.hasAttribute('data-yo')) e.target.closest('.persona').querySelector('.campos').hidden = e.target.checked;
   });
+  function medio() { var r = document.querySelector('input[name="medio"]:checked'); return r ? r.value : 'mp'; }
+  function totalFinal() { var t = totalPlata(); return medio() === 'transferencia' && ev.transferencia ? Math.round(t * (1 - ev.transferencia.desc / 100)) : t; }
+  $('medios').addEventListener('change', function () { pintarResumen(); });
   function pintarResumen() {
+    var tr = ev.transferencia, soloTr = tr && !ev.mp;
+    $('medios').hidden = !tr;
+    if (soloTr) document.querySelector('input[value="transferencia"]').checked = true;
+    if (tr) {
+      $('offTxt').textContent = tr.desc + '% OFF';
+      $('precioMp').textContent = F.plata(totalPlata());
+      $('precioTr').textContent = F.plata(Math.round(totalPlata() * (1 - tr.desc / 100)));
+      document.querySelector('input[value="mp"]').closest('label').hidden = soloTr;
+    }
     $('lineas').innerHTML = ev.tipos.filter(function (t) { return cant[t.id]; }).map(function (t) {
       return '<div class="linea"><span>' + cant[t.id] + ' × ' + esc(t.nombre) + '</span><span>' + F.plata(t.precio * cant[t.id]) + '</span></div>';
     }).join('');
-    $('total').textContent = F.plata(totalPlata());
-    $('notaEtapa').textContent = 'Precio de ' + ev.etapa.nombre.toLowerCase() + '. Tenés unos minutos para pagar: el lugar queda reservado mientras tanto.';
+    var esTr = medio() === 'transferencia';
+    $('total').innerHTML = (esTr && ev.transferencia ? '<s style="color:var(--tenue);font-size:16px;font-weight:600;margin-right:8px">' + F.plata(totalPlata()) + '</s>' : '') + F.plata(totalFinal());
+    $('notaEtapa').textContent = 'Precio de ' + ev.etapa.nombre.toLowerCase() + '. ' + (esTr ? 'Tu lugar queda reservado hasta que validemos la transferencia.' : 'Tenés unos minutos para pagar: el lugar queda reservado mientras tanto.');
+    $('pagar').textContent = esTr ? 'Reservar y ver datos para transferir' : 'Ir a pagar';
+    $('mpNota').hidden = esTr;
   }
   function mostrarFactura() { var cf = $('iva').value === 'Consumidor Final'; document.querySelectorAll('[data-fac]').forEach(function (x) { x.hidden = cf; }); }
   $('iva').addEventListener('change', mostrarFactura);
@@ -341,14 +361,16 @@
     }
     if (!$('acepta').checked) return error('Tenés que aceptar las condiciones.');
     if (esDemo) return error('Esto es una vista de ejemplo: acá se abriría Mercado Pago.');
+    var esTr = medio() === 'transferencia';
     enviando = true; $('pagar').disabled = true; $('pagar').textContent = 'Reservando tu lugar…';
-    F.post('orden', { nombre: nombre, mail: mail, tel: tel, dni: $('dni').value, items: Object.keys(cant).map(function (k) { return { t: k, q: cant[k] }; }),
+    F.post('orden', { medio: esTr ? 'transferencia' : 'mp', nombre: nombre, mail: mail, tel: tel, dni: $('dni').value, items: Object.keys(cant).map(function (k) { return { t: k, q: cant[k] }; }),
       asistentes: asist, facturacion: fac, acepta: true }).then(function (r) {
       try { localStorage.setItem('es_ultima', JSON.stringify({ o: r.orden, k: r.clave, t: Date.now() })); } catch (x) { }
+      if (r.transferencia) { location.href = 'orden.html?o=' + encodeURIComponent(r.orden) + '&k=' + encodeURIComponent(r.clave); return; }
       $('pagar').textContent = 'Abriendo Mercado Pago…';
       location.href = r.pagar;
     }).catch(function (x) {
-      enviando = false; $('pagar').disabled = false; $('pagar').textContent = 'Ir a pagar';
+      enviando = false; $('pagar').disabled = false; pintarResumen();
       error(F.msg(x));
       if (/agotado|quedan|no quedan|ya no está/i.test(x.message)) F.get('evento').then(function (r) { ev = r; }).catch(function () { });
     });

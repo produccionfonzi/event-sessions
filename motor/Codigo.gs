@@ -1,6 +1,6 @@
 /**
  * EVENT SESSIONS · TICKETERA — inscripciones con Mercado Pago, mails y recordatorios con el link de Meet
- * Versión 1.1.0 · consola web para cargar los links de Meet (se mandan solos) · recordatorio el día anterior a las 19 h · basada en el motor de Fonzi Entradas (v1.20.7), simplificado para encuentros online.
+ * Versión 1.2.0 · pago por transferencia con descuento y validación desde la consola · v1.1.0: consola web para cargar los links de Meet (se mandan solos) · recordatorio el día anterior a las 19 h · basada en el motor de Fonzi Entradas (v1.20.7), simplificado para encuentros online.
  *
  * Esta planilla es el "motor": guarda las Sessions, lo que se vende, las órdenes y los inscriptos,
  * habla con Mercado Pago y manda los mails. La tienda (index.html) y la página de la compra (orden.html)
@@ -11,7 +11,7 @@
  * NUNCA "Nueva implementación" (cambiaría la URL del API).
  */
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const TZ = 'America/Argentina/Buenos_Aires';
 const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar' };
 const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
@@ -47,7 +47,14 @@ const AJ = [
   ['RECORD_HORA', 'Hora del recordatorio del día anterior (0 a 23)', 19],
   ['RECORD_2', 'Recordatorio 2 horas antes (con el link)', false],
   ['CONDICIONES', 'Condiciones (las aceptan al comprar)', 'La inscripción es personal. Los encuentros no se graban: si no podés asistir, podés recuperarlo en la próxima edición. No se hacen devoluciones salvo que se suspenda el encuentro.'],
-  ['MP_DESCRIPTOR', 'Texto en el resumen de la tarjeta', 'EVENTSESSIONS']
+  ['MP_DESCRIPTOR', 'Texto en el resumen de la tarjeta', 'EVENTSESSIONS'],
+  ['TRANSF_ON', 'Transferencia: ofrecer pago por transferencia', true],
+  ['TRANSF_DESC', 'Transferencia: descuento (%)', 10],
+  ['TRANSF_ALIAS', 'Transferencia: alias', ''],
+  ['TRANSF_CBU', 'Transferencia: CBU / CVU', ''],
+  ['TRANSF_TITULAR', 'Transferencia: titular de la cuenta', 'Adriana Fonzi'],
+  ['TRANSF_BANCO', 'Transferencia: banco o billetera', ''],
+  ['TRANSF_COMPROBANTE', 'Transferencia: a dónde mandan el comprobante (WhatsApp con 549 o mail)', '']
 ];
 const AJ_FILA = {}; AJ.forEach((a, i) => AJ_FILA[a[0]] = F0 + i);
 
@@ -67,7 +74,7 @@ const FC = { ORDEN: 1, FECHA: 2, IVA: 3, RAZON: 4, DOC: 5, DOMICILIO: 6, DETALLE
 const FNC = 13;
 const COND_IVA = ['Consumidor Final', 'Monotributista', 'Responsable Inscripto', 'Exento'];
 
-const EST = { PEND: 'Pendiente', APROB: 'Aprobada', VENC: 'Vencida', REVISAR: 'Revisar', MANUAL: 'Manual', ANUL: 'Anulada' };
+const EST = { PEND: 'Pendiente', APROB: 'Aprobada', VENC: 'Vencida', REVISAR: 'Revisar', MANUAL: 'Manual', ANUL: 'Anulada', VALIDAR: 'A validar', RECH: 'Rechazada' };
 const EST_PAGADAS = [EST.APROB, EST.REVISAR, EST.MANUAL];
 const IE = { VAL: 'Válida', ANUL: 'Anulada' };
 const MEDIOS = ['Transferencia', 'Efectivo', 'Mercado Pago (link aparte)', 'Cortesía', 'Otro'];
@@ -262,7 +269,7 @@ function crearTipos_(ss) {
 
 function crearOrdenes_(ss) {
   const sh = obtener_(ss, H.ORD);
-  titulo_(sh, '🧾 Órdenes', 'Una fila por compra. Pendiente = esperando el pago · Aprobada = pagada · Vencida = no pagó a tiempo · Revisar = algo no cerró (mirá Notas) · Manual = alta manual.', ONC);
+  titulo_(sh, '🧾 Órdenes', 'Una fila por compra. Pendiente = esperando el pago en Mercado Pago · A validar = eligió transferencia (validala desde la consola) · Aprobada = pagada · Vencida = no pagó a tiempo · Revisar = algo no cerró (mirá Notas) · Manual = alta manual.', ONC);
   cabecera_(sh, ['Orden', 'Creada', 'Estado', 'Nombre', 'Mail', 'DNI', 'Teléfono', 'Detalle', 'Ítems (sistema)', 'Asistentes (sistema)', 'Total', 'Etapa', 'Vence',
     'MP preferencia', 'MP estado', 'MP pago', 'Aprobada', 'Clave (sistema)', 'Condición IVA', 'Razón social', 'CUIT / DNI', 'Domicilio', 'Notas'],
     [95, 120, 90, 160, 200, 85, 110, 240, 110, 110, 95, 100, 120, 110, 120, 100, 120, 90, 130, 160, 110, 180, 260]);
@@ -273,7 +280,7 @@ function crearOrdenes_(ss) {
   sh.getRange(F0, OC.TOTAL, n, 1).setNumberFormat('$ #,##0');
   const r = sh.getRange(F0, OC.ESTADO, n, 1);
   sh.setConditionalFormatRules([regla_(r, EST.APROB, C.verde, C.verdeTxt), regla_(r, EST.MANUAL, C.verde, C.verdeTxt), regla_(r, EST.PEND, C.amarillo, C.amarilloTxt),
-    regla_(r, EST.REVISAR, C.rojo, C.rojoTxt), regla_(r, EST.VENC, '#EEEEEE', '#888888'), regla_(r, EST.ANUL, '#EEEEEE', '#888888')]);
+    regla_(r, EST.REVISAR, C.rojo, C.rojoTxt), regla_(r, EST.VENC, '#EEEEEE', '#888888'), regla_(r, EST.ANUL, '#EEEEEE', '#888888'), regla_(r, EST.VALIDAR, '#DCEBFF', '#1E4E8C'), regla_(r, EST.RECH, '#EEEEEE', '#888888')]);
   sh.hideColumns(OC.ITEMS, 2); sh.hideColumns(OC.CLAVE);
 }
 
@@ -340,6 +347,10 @@ function crearAyuda_(ss) {
     ['• Si el día anterior el link todavía no está cargado, les llega un aviso a los mails de "Avisar cada venta".', ''],
     ['• Para mandarlo a mano en cualquier momento: menú 🎟 → Mandar el link de Meet de una Session ahora.', ''],
     ['• Después del encuentro: pegá el link del material (Drive) y usá menú 🎟 → Mandar el material de una Session.', ''],
+    ['Transferencias', 'h'],
+    ['• Quien elige transferencia ve un 10% de descuento, recibe los datos de la cuenta y su lugar queda reservado como "A validar". Les llega a ustedes un aviso por mail.', ''],
+    ['• Cuando llega la plata y el comprobante, entrá a la consola → Transferencias a validar → Validar. Ahí recién se inscribe y le llega la confirmación con los links.', ''],
+    ['• Si no paga, tocá Rechazar: se libera el lugar y le avisamos. Las reservas por transferencia no vencen solas.', ''],
     ['Precios y etapas', 'h'],
     ['• Cada cosa a la venta tiene 3 precios. Cuál se cobra depende de la fecha: etapa 1 hasta el día de Ajustes "Etapa 1: hasta", etapa 2 hasta "Etapa 2: hasta", y después etapa 3. El cambio es automático.', ''],
     ['• Cada Session suelta se vende hasta que empieza. El pase completo, hasta que empieza la primera. Para cortar antes, completá "Se vende hasta" o destildá Activo.', ''],
@@ -419,8 +430,10 @@ function ocupacion_(excluir) {
   const suma = (ids, campo, q) => ids.forEach(s => { ocup[s] = ocup[s] || { insc: 0, res: 0 }; ocup[s][campo] += q; });
   leer_(H.INS, INC).v.forEach(r => { if (r[IC.ESTADO - 1] === IE.VAL) suma(listaIds_(r[IC.SESSIONS - 1]), 'insc', 1); });
   leer_(H.ORD, ONC).v.forEach(r => {
-    if (r[OC.ESTADO - 1] !== EST.PEND || r[OC.ID - 1] === excluir) return;
-    const vence = r[OC.VENCE - 1] instanceof Date ? r[OC.VENCE - 1].getTime() : 0;
+    const est = r[OC.ESTADO - 1];
+    if ((est !== EST.PEND && est !== EST.VALIDAR) || r[OC.ID - 1] === excluir) return;
+    // Las transferencias reservan el lugar hasta que se validan o rechazan
+    const vence = est === EST.VALIDAR ? Infinity : (r[OC.VENCE - 1] instanceof Date ? r[OC.VENCE - 1].getTime() : 0);
     if (vence < ahora) return;
     parseItems_(r[OC.ITEMS - 1]).forEach(it => { const t = tipos[it.t]; if (t) suma(t.incluye, 'res', it.q); });
   });
@@ -498,7 +511,7 @@ function apiEvento_() {
     etapa: { actual: e, nombre: et[e].nombre, fin: et[e].fin, siguiente: e < 2 ? et[e + 1].nombre : '' }, etapas: et.map(x => ({ nombre: x.nombre, hasta: x.hasta })),
     sessions: sessions_().map(s => { const o = ocup[s.id] || { insc: 0, res: 0 }; return { id: s.id, num: s.num, nombre: s.nombre, bajada: s.bajada, dia: s.dia, fecha: fechaLarga_(s.dia), corta: fechaCorta_(s.dia), hora: s.hora,
       inicio: s.inicio ? s.inicio.getTime() : null, pasada: s.inicio ? ahora > s.inicio.getTime() : false, quedan: Math.max(0, s.cupo - o.insc - o.res) }; }),
-    tipos: disponibilidad_(aj, ahora, ocup), hora: ahora
+    tipos: disponibilidad_(aj, ahora, ocup), hora: ahora, transferencia: transfOn_(aj) ? { desc: transfDesc_(aj) } : null, mp: !!props_().getProperty('MP_TOKEN')
   };
   try { cache.put('evento', JSON.stringify(res), 30); } catch (x) { }
   return res;
@@ -538,8 +551,10 @@ function apiCrearOrden_(p) {
     if (fac.iva === 'Consumidor Final') { if (fac.doc && !(cuitOk_(fac.doc) || /^\d{7,8}$/.test(fac.doc))) throw new Error('Revisá el DNI o CUIL para la factura.'); }
     else { if (!cuitOk_(fac.doc)) throw new Error('Revisá el CUIT para la factura: no es válido.'); if (fac.razon.length < 3) throw new Error('Completá la razón social.'); }
   }
+  const transf = p.medio === 'transferencia';
+  if (transf && !transfOn_(aj)) throw new Error('El pago por transferencia no está disponible. Elegí Mercado Pago.');
   const token = props_().getProperty('MP_TOKEN');
-  if (!token) throw new Error('La venta todavía no está configurada. Probá más tarde.');
+  if (!transf && !token) throw new Error('La venta todavía no está configurada. Probá más tarde.');
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) throw new Error('Hay mucha gente inscribiéndose en este momento. Probá de nuevo en unos segundos.');
   let orden = null;
@@ -553,25 +568,32 @@ function apiCrearOrden_(p) {
       const o = ocup[s] || { insc: 0, res: 0 }, libres = ses[s] ? ses[s].cupo - o.insc - o.res : 0;
       if (pedido[s] > libres) throw new Error((ses[s] ? ses[s].num + ' ' + ses[s].nombre : s) + ': ' + (libres > 0 ? 'quedan solo ' + libres + ' lugar' + (libres > 1 ? 'es' : '') + '.' : 'no quedan lugares' + ((ses[s] && ses[s].cupo - o.insc > 0) ? ' por ahora (puede liberarse en unos minutos).' : '.')));
     });
-    const abiertas = leer_(H.ORD, ONC).v.filter(r => r[OC.ESTADO - 1] === EST.PEND && r[OC.VENCE - 1] instanceof Date && r[OC.VENCE - 1].getTime() > ahora && String(r[OC.MAIL - 1]).toLowerCase() === mail).length;
-    if (abiertas >= 2) throw new Error('Ya tenés compras sin terminar. Terminá de pagar la anterior o esperá ' + aj.RESERVA_MIN + ' minutos.');
+    const abiertas = leer_(H.ORD, ONC).v.filter(r => String(r[OC.MAIL - 1]).toLowerCase() === mail && (r[OC.ESTADO - 1] === EST.VALIDAR || (r[OC.ESTADO - 1] === EST.PEND && r[OC.VENCE - 1] instanceof Date && r[OC.VENCE - 1].getTime() > ahora))).length;
+    if (abiertas >= 2) throw new Error('Ya tenés compras sin terminar. Terminá la anterior o escribinos.');
     const det = items.map(x => {
       const t = mapa[x.t];
       if (!t || t.estado === 'finalizado') throw new Error((tiposT[x.t] || {}).nombre + ': ya no está a la venta.');
       if (t.estado === 'agotado') throw new Error(t.nombre + ': agotado.');
       x.precio = t.precio; x.nombre = t.nombre; return x.q + ' x ' + t.nombre;
     }).join(', ');
-    const total = r2_(items.reduce((a, x) => a + x.precio * x.q, 0));
-    if (total <= 0) throw new Error('El precio todavía no está cargado. Probá más tarde.');
+    const lista = r2_(items.reduce((a, x) => a + x.precio * x.q, 0));
+    if (lista <= 0) throw new Error('El precio todavía no está cargado. Probá más tarde.');
+    const total = transf ? Math.round(lista * (1 - transfDesc_(aj) / 100)) : lista;
     const e = etapa_(aj, ahora), etNom = infoEtapas_(aj)[e].nombre;
-    const vence = new Date(ahora + aj.RESERVA_MIN * 60000), id = 'O-' + azar_(8), clave = azar_(16);
+    const vence = new Date(ahora + aj.RESERVA_MIN * 60000), id = (transf ? 'T-' : 'O-') + azar_(8), clave = azar_(16);
     const sh = hoja_(H.ORD), fila = ultimaFila_(sh, OC.ID) + 1; tamano_(sh, fila + 20, ONC);
-    sh.getRange(fila, 1, 1, ONC).setValues([[id, new Date(ahora), EST.PEND, nombre, mail, dni, tel, det, items.map(x => x.t + ':' + x.q).join(';'), JSON.stringify(asist),
-      total, etNom, vence, '', '', '', '', clave, fac.iva, fac.razon, fac.doc ? cuitFmt_(fac.doc) : '', fac.domicilio, '']]);
+    sh.getRange(fila, 1, 1, ONC).setValues([[id, new Date(ahora), transf ? EST.VALIDAR : EST.PEND, nombre, mail, dni, tel, det + (transf ? ' (transferencia −' + transfDesc_(aj) + '%)' : ''), items.map(x => x.t + ':' + x.q).join(';'), JSON.stringify(asist),
+      total, etNom, transf ? '' : vence, '', '', '', '', clave, fac.iva, fac.razon, fac.doc ? cuitFmt_(fac.doc) : '', fac.domicilio, transf ? 'Pago por transferencia: esperando el comprobante' : '']]);
     orden = { id: id, clave: clave, total: total, items: items, nombre: nombre, mail: mail, vence: vence };
     SpreadsheetApp.flush();
   } finally { lock.releaseLock(); }
   borrarCacheEvento_();
+  if (transf) {
+    try { mailTransferencia_(orden.id); } catch (err) { console.error('mail transf', err); }
+    try { mailAvisoTransferencia_(orden.id); } catch (err) { console.error('aviso transf', err); }
+    try { actualizarTodo_(); } catch (err) { }
+    return { orden: orden.id, clave: orden.clave, total: orden.total, transferencia: true };
+  }
   let pref;
   try { pref = crearPreferencia_(orden, aj, token); }
   catch (err) {
@@ -649,6 +671,7 @@ function apiEstado_(p) {
   const aj = ajustes_(), ses = {}; sessions_().forEach(s => ses[s.id] = s);
   const res = { orden: o.id, estado: o.estado, total: o.total, detalle: o.detalle, nombre: o.nombre, mail: o.mail, vence: o.vence ? o.vence.getTime() : null,
     evento: eventoPublico_(aj), inscriptos: [] };
+  if (o.estado === EST.VALIDAR) res.transferencia = datosTransf_(aj, o);
   if (EST_PAGADAS.indexOf(o.estado) >= 0) {
     res.inscriptos = inscriptosDeOrden_(o.id).filter(x => x.estado === IE.VAL).map(x => ({ nombre: x.nombre, mail: x.mail, tipo: x.tipo,
       sessions: x.sessions.map(id => ses[id]).filter(Boolean).map(s => ({ num: s.num, nombre: s.nombre, bajada: s.bajada, fecha: fechaLarga_(s.dia), corta: fechaCorta_(s.dia), hora: s.hora, inicio: s.inicio ? s.inicio.getTime() : null })) }));
@@ -761,10 +784,76 @@ function emitirInscriptos_(o, origen) {
 }
 /** Precio unitario cobrado: se reparte el total de la orden según los precios de la etapa en que se compró. */
 function precioUnit_(o, it, t) {
-  const tot = o.items.length === 1 ? o.total / Math.max(1, it.q) : null;
-  if (tot != null) return r2_(tot);
+  if (o.items.length === 1) return r2_(o.total / Math.max(1, it.q));
   const aj = ajustes_(), et = infoEtapas_(aj).findIndex(x => x.nombre === o.etapa), e = et >= 0 ? et : etapa_(aj, Date.now());
-  return precioEn_(t, e);
+  const tipos = {}; tiposTodos_().forEach(x => tipos[x.id] = x);
+  const lista = o.items.reduce((a, x) => a + x.q * (tipos[x.t] ? precioEn_(tipos[x.t], e) : 0), 0);
+  return r2_(precioEn_(t, e) * (lista > 0 && o.total > 0 ? o.total / lista : 1));
+}
+
+// ───────────────────────── TRANSFERENCIAS ─────────────────────────
+function transfOn_(aj) { return aj.TRANSF_ON === true && !!(String(aj.TRANSF_ALIAS || '').trim() || soloDig_(aj.TRANSF_CBU).length >= 22); }
+function transfDesc_(aj) { return Math.max(0, Math.min(50, num_(aj.TRANSF_DESC))); }
+function datosTransf_(aj, o) {
+  const dest = String(aj.TRANSF_COMPROBANTE || '').trim(), wa = /@/.test(dest) ? '' : soloDig_(dest) || soloDig_(aj.WHATSAPP);
+  return { alias: String(aj.TRANSF_ALIAS || '').trim(), cbu: soloDig_(aj.TRANSF_CBU), titular: String(aj.TRANSF_TITULAR || '').trim(), banco: String(aj.TRANSF_BANCO || '').trim(),
+    total: o.total, desc: transfDesc_(aj), whatsapp: wa, mail: /@/.test(dest) ? dest : (mailOk_(aj.RESPONDER_A) ? aj.RESPONDER_A : ''),
+    mensaje: 'Hola! Te mando el comprobante de mi transferencia para Event Sessions. Orden ' + o.id + ' · ' + o.nombre + ' · ' + plata_(o.total) };
+}
+function cajaTransf_(d) {
+  const fila = (k, v) => v ? '<tr><td style="padding:6px 0;color:#5D6673;font-size:13px;width:90px">' + k + '</td><td style="padding:6px 0;font-weight:bold;font-size:15px">' + esc_(v) + '</td></tr>' : '';
+  return '<div style="background:#F4F6F1;border-radius:12px;padding:16px 18px;margin:14px 0"><table style="width:100%;border-collapse:collapse">' +
+    fila('Total', plata_(d.total)) + fila('Alias', d.alias) + fila('CBU/CVU', d.cbu) + fila('Titular', d.titular) + fila('Banco', d.banco) + '</table></div>';
+}
+function mailTransferencia_(id) {
+  const o = buscarOrden_(id), aj = ajustes_(), d = datosTransf_(aj, o);
+  const envio = d.whatsapp ? boton_('Mandar el comprobante por WhatsApp', 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(d.mensaje)) : (d.mail ? '<p>Mandá el comprobante a <b>' + esc_(d.mail) + '</b> o respondé este mail con la captura.</p>' : '<p>Respondé este mail con la captura del comprobante.</p>');
+  const c = '<p style="margin:0 0 6px;font-size:20px"><b>¡Tu lugar está reservado, ' + esc_(String(o.nombre).split(' ')[0]) + '!</b></p>' +
+    '<p style="margin:0">Para terminar la inscripción, transferí <b>' + plata_(o.total) + '</b> (ya tiene el ' + d.desc + '% de descuento) a esta cuenta:</p>' + cajaTransf_(d) +
+    '<p style="margin:0">Después mandanos el comprobante. Cuando lo validemos te llega la confirmación con tus encuentros y los links de Meet.</p>' + envio +
+    '<p style="margin:16px 0 0;font-size:13px;color:#5D6673">Orden ' + esc_(o.id) + ' · ' + esc_(o.detalle) + '</p>' + (linkOrden_(aj, o) ? '<p style="font-size:13px"><a href="' + esc_(linkOrden_(aj, o)) + '" style="color:#3E5A00">Ver los datos de nuevo</a></p>' : '');
+  enviarMail_(o.mail, 'Reservamos tu lugar · falta la transferencia · ' + aj.EVENTO, plantilla_(aj, 'PAGO POR TRANSFERENCIA', c));
+}
+function mailAvisoTransferencia_(id) {
+  const aj = ajustes_(), para = String(aj.AVISO_VENTAS || '').split(/[,;\s]+/).filter(mailOk_); if (!para.length) return;
+  const o = buscarOrden_(id);
+  enviarMail_(para.join(','), '🏦 Transferencia a validar · ' + o.nombre + ' · ' + plata_(o.total), plantilla_(aj, 'TRANSFERENCIA A VALIDAR',
+    '<p><b>' + esc_(o.nombre) + '</b> (' + esc_(o.mail) + ' · ' + esc_(o.tel || '') + ')</p><p>' + esc_(o.detalle) + ' · <b>' + plata_(o.total) + '</b></p><p>Cuando llegue la plata, validala desde la consola' + (aj.SITIO ? ' (' + esc_(aj.SITIO) + '/consola.html)' : '') + ' y le llega la confirmación con los links.</p>'));
+}
+/** Valida una transferencia: inscribe, pasa a Para facturar y manda la confirmación (con los links ya cargados). */
+function validarTransferencia_(id, nota) {
+  const lock = LockService.getScriptLock(); lock.waitLock(28000);
+  let o;
+  try {
+    o = buscarOrden_(id);
+    if (!o || !/^T-/.test(o.id)) throw new Error('No encontré esa transferencia.');
+    if (o.estado !== EST.VALIDAR) throw new Error('Esa transferencia ya está ' + String(o.estado).toLowerCase() + '.');
+    const sh = hoja_(H.ORD);
+    emitirInscriptos_(o, 'Transferencia');
+    sh.getRange(o.fila, OC.ESTADO).setValue(EST.APROB);
+    sh.getRange(o.fila, OC.APROBADA).setValue(new Date());
+    sh.getRange(o.fila, OC.NOTAS).setValue((o.notas ? o.notas + ' · ' : '') + 'Transferencia validada ' + Utilities.formatDate(new Date(), TZ, 'dd/MM HH:mm') + (nota ? ' · ' + limpiar_(nota, 200) : ''));
+    agregarFacturar_(o, { id: 'Transferencia', transaction_amount: o.total, date_approved: new Date().toISOString() });
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  borrarCacheEvento_();
+  try { actualizarTodo_(); } catch (e) { }
+  enviarMailsOrden_(id);
+  return o;
+}
+function rechazarTransferencia_(id, motivo) {
+  const o = buscarOrden_(id);
+  if (!o || !/^T-/.test(o.id)) throw new Error('No encontré esa transferencia.');
+  if (o.estado !== EST.VALIDAR) throw new Error('Esa transferencia ya está ' + String(o.estado).toLowerCase() + '.');
+  const sh = hoja_(H.ORD);
+  sh.getRange(o.fila, OC.ESTADO).setValue(EST.RECH);
+  sh.getRange(o.fila, OC.NOTAS).setValue((o.notas ? o.notas + ' · ' : '') + 'Rechazada ' + Utilities.formatDate(new Date(), TZ, 'dd/MM HH:mm') + (motivo ? ': ' + limpiar_(motivo, 200) : ''));
+  SpreadsheetApp.flush(); borrarCacheEvento_(); try { actualizarTodo_(); } catch (e) { }
+  const aj = ajustes_();
+  enviarMail_(o.mail, 'Tu reserva en ' + aj.EVENTO, plantilla_(aj, 'RESERVA CANCELADA', '<p style="margin:0 0 6px;font-size:20px"><b>Hola, ' + esc_(String(o.nombre).split(' ')[0]) + '</b></p>' +
+    '<p>No pudimos validar la transferencia de tu reserva (' + esc_(o.detalle) + ') y liberamos el lugar.' + (motivo ? ' Motivo: ' + esc_(motivo) + '.' : '') + '</p><p>Si ya transferiste o es un error, respondé este mail y lo resolvemos.</p>' +
+    (aj.SITIO ? boton_('Volver a la inscripción', aj.SITIO + '/#tienda') : '')));
+  return o;
 }
 
 // ───────────────────────── ALTAS MANUALES ─────────────────────────
@@ -1025,7 +1114,8 @@ function escribirPanel_() {
     .setFontColor('#FFFFFF').setBackground(C.negro).setFontSize(10);
   sh.setRowHeight(2, 46); sh.setRowHeight(3, 26);
   // Tarjetas
-  const tarj = [['Personas', Object.keys(personas).length], ['Inscripciones', ins.length], ['Recaudado', plata_(recaudado)], ['Sin pagar', pend], ['Para revisar', revisar]];
+  const valid = ords.filter(r => r[OC.ESTADO - 1] === EST.VALIDAR).length;
+  const tarj = [['Personas', Object.keys(personas).length], ['Inscripciones', ins.length], ['Recaudado', plata_(recaudado)], ['Transf. a validar', valid], ['Para revisar', revisar]];
   tarj.forEach((t, i) => {
     const col = 2 + i + (i >= 1 ? 0 : 0);
     sh.getRange(5, col).setValue(t[0].toUpperCase()).setFontSize(9).setFontColor(C.gris).setFontWeight('bold');
@@ -1066,6 +1156,9 @@ function apiConsola_(p) {
   if (!guardada) throw new Error('Falta crear la clave de la consola (planilla → 🎟 Event Sessions → Clave de la consola).');
   if (!p.clave || hash_(p.clave) !== guardada) { cache.put('consola_fallas', String(fallas + 1), 600); throw new Error('Clave incorrecta.'); }
   let msg = '';
+  if (p.op === 'validar') { const o = validarTransferencia_(String(p.id || '')); msg = '✓ ' + o.nombre + ' quedó inscripto/a y le llegó la confirmación.'; }
+  if (p.op === 'rechazar') { const o = rechazarTransferencia_(String(p.id || ''), String(p.motivo || '').trim()); msg = 'Rechazada. Se liberó el lugar y le avisamos a ' + o.nombre + '.'; }
+  if (p.op === 'precios') msg = guardarPrecios_(p);
   if (p.op === 'link') {
     const id = String(p.id || '').toUpperCase(), url = String(p.url || '').trim(), s = sessions_().find(x => x.id === id);
     if (!s) throw new Error('No encontré esa Session.');
@@ -1091,7 +1184,11 @@ function apiConsola_(p) {
   return {
     msg: msg, abierta: aj.VENTA_ABIERTA === true, prueba: aj.PRUEBA === true, etapa: infoEtapas_(aj)[etapa_(aj, ahora)].nombre, horaRec: horaRec, alCargar: aj.LINK_AL_CARGAR === true,
     numeros: { personas: Object.keys(personas).length, inscripciones: ins.length, recaudado: pagadas.reduce((a, r) => a + num_(r[OC.TOTAL - 1]), 0),
-      revisar: ords.filter(r => r[OC.ESTADO - 1] === EST.REVISAR).length },
+      revisar: ords.filter(r => r[OC.ESTADO - 1] === EST.REVISAR).length, validar: ords.filter(r => r[OC.ESTADO - 1] === EST.VALIDAR).length },
+    precios: tiposTodos_().map(t => ({ id: t.id, nombre: t.nombre, p: t.precios, activo: t.activo })),
+    etapas: { nombres: infoEtapas_(aj).map(x => x.nombre), actual: etapa_(aj, ahora), e1: diaTxt_(aj.ETAPA1_HASTA), e2: diaTxt_(aj.ETAPA2_HASTA) }, desc: transfDesc_(aj), transfOn: transfOn_(aj),
+    transferencias: ords.filter(r => r[OC.ESTADO - 1] === EST.VALIDAR).map(r => ({ id: r[OC.ID - 1], creada: r[OC.CREADA - 1] instanceof Date ? r[OC.CREADA - 1].getTime() : null,
+      nombre: r[OC.NOMBRE - 1], mail: r[OC.MAIL - 1], tel: r[OC.TEL - 1], detalle: String(r[OC.DETALLE - 1]).replace(/ \(transferencia[^)]*\)$/, ''), total: num_(r[OC.TOTAL - 1]) })),
     sessions: sessions_().map(s => { const o = ocup[s.id] || { insc: 0, res: 0 }; return { id: s.id, num: s.num, nombre: s.nombre, fecha: cap_(fechaLarga_(s.dia)), hora: s.hora,
       pasada: s.inicio ? s.inicio.getTime() < ahora : false, cupo: s.cupo, insc: o.insc, meet: s.meet, linkEnv: s.linkEnv, rec1: String(s.rec1 || ''), material: s.material }; }),
     ultimas: pagadas.slice(-12).reverse().map(r => ({ id: r[OC.ID - 1], fecha: r[OC.APROBADA - 1] instanceof Date ? r[OC.APROBADA - 1].getTime() : (r[OC.CREADA - 1] instanceof Date ? r[OC.CREADA - 1].getTime() : null),
@@ -1105,6 +1202,31 @@ function menuClaveConsola() {
   props_().setProperty('CONSOLA_CLAVE', hash_(t));
   const aj = ajustes_();
   aviso_('Clave guardada ✓' + (aj.SITIO ? '\n\nLa consola está en ' + aj.SITIO + '/consola.html' : ''));
+}
+
+/** Consola: cambia precios de las 3 etapas, Activo, fechas de las etapas y el descuento por transferencia. */
+function guardarPrecios_(p) {
+  const sh = hoja_(H.TIP), last = ultimaFila_(sh, TC.ID); if (last < F0) throw new Error('No hay nada cargado en A la venta.');
+  const ids = sh.getRange(F0, TC.ID, last - F0 + 1, 1).getValues().map(r => String(r[0]).trim().toUpperCase());
+  const lista = Array.isArray(p.tipos) ? p.tipos : [];
+  lista.forEach(t => {
+    const i = ids.indexOf(String(t.id || '').toUpperCase()); if (i < 0) throw new Error('No encontré ' + t.id + ' en A la venta.');
+    const pr = [t.p1, t.p2, t.p3].map(x => Math.round(num_(String(x).replace(/[^\d]/g, ''))));
+    if (pr.some(x => x < 0 || x > 100000000)) throw new Error('Revisá los precios de ' + t.id + '.');
+    if (!(pr[0] > 0)) throw new Error('El precio de la etapa 1 de ' + t.id + ' no puede quedar vacío.');
+    sh.getRange(F0 + i, TC.P1, 1, 3).setValues([pr]);
+    if (typeof t.activo === 'boolean') sh.getRange(F0 + i, TC.ACTIVO).setValue(t.activo);
+  });
+  const e = p.etapas || {};
+  [['e1', 'ETAPA1_HASTA'], ['e2', 'ETAPA2_HASTA']].forEach(k => {
+    if (e[k[0]] == null) return; const d = diaTxt_(e[k[0]]); if (!d) throw new Error('Revisá las fechas de las etapas.');
+    ajuste_(k[1], new Date(d + 'T12:00:00-03:00'));
+  });
+  const d1 = diaTxt_(ajustes_().ETAPA1_HASTA), d2 = diaTxt_(ajustes_().ETAPA2_HASTA);
+  if (d1 && d2 && d2 < d1) throw new Error('La etapa 2 tiene que terminar después que la etapa 1.');
+  if (p.desc != null && p.desc !== '') { const dz = num_(p.desc); if (dz < 0 || dz > 50) throw new Error('El descuento por transferencia tiene que estar entre 0 y 50%.'); ajuste_('TRANSF_DESC', dz); }
+  SpreadsheetApp.flush(); borrarCacheEvento_(); try { actualizarTodo_(); } catch (x) { }
+  return 'Precios guardados ✓ La tienda ya muestra los nuevos.';
 }
 
 // ───────────────────────── MENÚ: ACCIONES ─────────────────────────
@@ -1128,6 +1250,7 @@ function menuVenta() {
   const faltan = [];
   if (!props_().getProperty('MP_TOKEN')) faltan.push('el Access Token de Mercado Pago');
   if (!aj.SITIO) faltan.push('el link del sitio en Ajustes');
+  if (aj.TRANSF_ON === true && !transfOn_(aj)) faltan.push('el alias o CBU para transferencias en Ajustes (o destildá la transferencia)');
   if (!aj.API) faltan.push('la URL del API (implementá la aplicación web y corré Instalar / reparar)');
   if (faltan.length) return aviso_('Antes de abrir falta: ' + faltan.join(', ') + '.');
   const prueba = /^TEST-/.test(props_().getProperty('MP_TOKEN') || '');
