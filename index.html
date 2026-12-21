@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Event Sessions · por Adriana Fonzi</title>
+<meta name="description" content="4 encuentros online y en vivo para organizadores de eventos: honorarios, running y timing, técnica y equipo operativo. Martes de 18 a 21 h.">
+<meta property="og:title" content="Event Sessions · por Adriana Fonzi">
+<meta property="og:description" content="Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.">
+<meta property="og:image" content="assets/og.jpg">
+<meta name="theme-color" content="#0B0F13">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="luces"></div>
+<div id="prueba" class="prueba" hidden>MODO PRUEBA · las compras no son reales</div>
+
+<div class="franja">
+  <div class="envoltura">
+    <a class="marca-mini" href="#">Event <b>Sessions.</b></a>
+    <span class="etapa-chip" id="chip" hidden><span class="punto"></span><span id="chipTxt"></span></span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="envoltura">
+    <div>
+      <h1 class="titulo"><span>EVENT</span><span class="l2">SESSIONS<i>.</i></span></h1>
+      <p class="por">POR <span id="por">ADRIANA FONZI</span></p>
+      <p class="bajada" id="bajada">Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.</p>
+      <div class="pills"><span class="pill lima">Desde febrero</span><span class="pill" id="horarioPill">Martes 18 a 21 h</span></div>
+      <a class="cta-hero" href="#tienda">Quiero mi lugar <span aria-hidden="true">→</span></a>
+    </div>
+    <aside class="hero-card" id="heroCard" hidden></aside>
+  </div>
+</header>
+
+<section id="programa">
+  <div class="envoltura">
+    <p class="rotulo">El programa</p>
+    <h2 class="h2">Cuatro martes, <em>cuatro herramientas.</em></h2>
+    <div class="programa" id="listaProg"></div>
+    <div class="incluye" id="incluye"></div>
+  </div>
+</section>
+
+<section id="tienda">
+  <div class="envoltura">
+    <div id="vitrina">
+      <p class="rotulo">Inscripción</p>
+      <h2 class="h2">Elegí <em>tu lugar.</em></h2>
+      <div class="etapas" id="etapas"></div>
+      <p class="cuenta" id="cuenta"></p>
+      <div id="productos"><div class="cargando"><div class="spinner"></div>Cargando lugares disponibles…</div></div>
+    </div>
+
+    <div class="checkout" id="checkout">
+      <button class="volver" id="volver" type="button">← Volver a elegir</button>
+      <p class="rotulo">Último paso</p>
+      <h2 class="h2">Tus <em>datos.</em></h2>
+      <form class="form" id="form" novalidate>
+        <div>
+          <div class="caja">
+            <h3>Quién compra</h3>
+            <p class="ayuda">A este mail te llega la confirmación.</p>
+            <div class="campos">
+              <div class="campo todo"><label for="nombre">Nombre y apellido</label><input id="nombre" autocomplete="name" required></div>
+              <div class="campo"><label for="mail">Mail</label><input id="mail" type="email" autocomplete="email" inputmode="email" required></div>
+              <div class="campo"><label for="tel">WhatsApp</label><input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="11 2345 6789" required></div>
+              <div class="campo"><label for="dni">DNI</label><input id="dni" inputmode="numeric" autocomplete="off" placeholder="Para la factura"></div>
+            </div>
+          </div>
+          <div class="caja">
+            <h3>Quién participa</h3>
+            <p class="ayuda">Cada persona recibe su propio link de Meet antes de cada encuentro.</p>
+            <div id="personas"></div>
+          </div>
+          <div class="caja" id="cajaFactura" hidden>
+            <h3>Factura</h3>
+            <p class="ayuda">La factura la emite Adriana Fonzi.</p>
+            <div class="campos">
+              <div class="campo todo"><label for="iva">Condición frente al IVA</label><select id="iva"></select></div>
+              <div class="campo" data-fac><label for="cuit">CUIT</label><input id="cuit" inputmode="numeric"></div>
+              <div class="campo" data-fac><label for="razon">Razón social</label><input id="razon"></div>
+              <div class="campo todo" data-fac><label for="domicilio">Domicilio fiscal</label><input id="domicilio"></div>
+            </div>
+          </div>
+        </div>
+        <div class="resumen-col">
+          <div class="caja resumen">
+            <h3>Tu compra</h3>
+            <div id="lineas"></div>
+            <div class="total"><span>Total</span><b id="total">$0</b></div>
+            <p class="nota" id="notaEtapa"></p>
+            <label class="check" style="margin-top:16px"><input type="checkbox" id="acepta"><span id="condiciones"></span></label>
+            <button class="boton" id="pagar" type="submit">Ir a pagar</button>
+            <div class="mp">🔒 Pagás seguro con Mercado Pago</div>
+            <div class="error" id="error"></div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="envoltura">
+    <p class="rotulo">Preguntas</p>
+    <h2 class="h2">Lo que <em>te estás preguntando.</em></h2>
+    <div class="faq">
+      <details><summary>¿Cómo me conecto?</summary><p>Por Google Meet. Te mandamos el link por mail el día anterior a cada encuentro y otra vez 2 horas antes. No hace falta instalar nada: entrás desde la compu o el celular.</p></details>
+      <details><summary>¿Se graban los encuentros?</summary><p>No. Son en vivo, para preguntar y trabajar con casos reales. Si no podés venir a alguno, podés recuperarlo en la próxima edición.</p></details>
+      <details><summary>¿Puedo comprar solo algunos encuentros?</summary><p>Sí. Cada encuentro se vende por separado hasta el día que se da. El pase completo incluye los cuatro y sale menos que comprarlos sueltos.</p></details>
+      <details><summary>¿Qué material me llevo?</summary><p>Modelos de planillas, plantillas y checklists para aplicar directo en tus eventos. Te llegan por mail después de cada encuentro.</p></details>
+      <details><summary>¿Puedo inscribir a alguien de mi equipo?</summary><p>Sí. En una misma compra podés sumar varias personas; a cada una le llega su propio link.</p></details>
+      <details><summary>¿Cómo pago?</summary><p>Con Mercado Pago: tarjeta de crédito o débito, dinero en cuenta o cuotas, según lo que tengas disponible. Si preferís transferencia, escribinos y te inscribimos a mano.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="envoltura">
+    <span class="marca-mini">Event <b>Sessions.</b></span>
+    <span id="contacto"></span>
+  </div>
+</footer>
+
+<div class="carrito" id="carrito" aria-live="polite">
+  <div class="det"><div class="tot" id="carTot">$0</div><span id="carDet"></span></div>
+  <button class="boton" id="continuar" type="button">Continuar →</button>
+</div>
+
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script>
+(function () {
+  var $ = F.$, esc = F.esc, ev = null, cant = {}, enviando = false;
+
+  // ── Datos de ejemplo para ver la tienda sin la planilla (?demo=1) ──
+  function demo() {
+    var ar = function (d, h) { return new Date(d + 'T' + h + ':00-03:00').getTime(); }, hoy = Date.now();
+    var ses = [['S1', '#1', 'Honorarios', 'Cuánto cobrar y cuánto te queda en cada evento', '2027-02-02', 'martes 2 de febrero', '2/2'],
+      ['S2', '#2', 'Running y timing', 'La estructura que hace que una fiesta fluya', '2027-02-16', 'martes 16 de febrero', '16/2'],
+      ['S3', '#3', 'Técnica', 'Conocimientos esenciales para organizadores', '2027-02-23', 'martes 23 de febrero', '23/2'],
+      ['S4', '#4', 'Equipo operativo', 'Roles claros y un equipo coordinado el día del evento', '2027-03-02', 'martes 2 de marzo', '2/3']];
+    return { evento: { nombre: 'Event Sessions', por: 'Adriana Fonzi', bajada: 'Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.', horario: 'Martes de 18 a 21 h',
+        modalidad: 'Online y en vivo por Google Meet', incluye: ['Encuentro en vivo de 3 horas con Adri', 'Material de trabajo: modelos de planillas, plantillas y checklists', 'Espacio para tus preguntas'],
+        condiciones: 'La inscripción es personal. Los encuentros no se graban: si no podés asistir, podés recuperarlo en la próxima edición. No se hacen devoluciones salvo que se suspenda el encuentro.', prueba: true, whatsapp: '5491100000000', instagram: 'adrianafonzi' },
+      abierta: true, maxCompra: 4, pideFactura: true, condIva: ['Consumidor Final', 'Monotributista', 'Responsable Inscripto', 'Exento'],
+      etapa: { actual: 0, nombre: 'Preventa', fin: ar('2027-01-10', '23:59') + 59999, siguiente: 'Segunda etapa' }, etapas: [{ nombre: 'Preventa', hasta: '10/1' }, { nombre: 'Segunda etapa', hasta: '24/1' }, { nombre: 'Precio final', hasta: '' }],
+      sessions: ses.map(function (s) { return { id: s[0], num: s[1], nombre: s[2], bajada: s[3], dia: s[4], fecha: s[5], corta: s[6], hora: '18:00', inicio: ar(s[4], '18:00'), pasada: false, quedan: s[0] === 'S1' ? 4 : 150 }; }),
+      tipos: [{ id: 'PASE', nombre: 'Pase completo', desc: 'Los 4 encuentros + todo el material de trabajo', incluye: ['S1', 'S2', 'S3', 'S4'], precio: 160000, siguiente: 190000, separado: 220000, disp: 4, pocos: true, estado: 'venta', destacado: true },
+        { id: 'S1', nombre: '#1 Honorarios', desc: 'Cuánto cobrar y cuánto te queda en cada evento', incluye: ['S1'], precio: 70000, siguiente: 80000, separado: 0, disp: 4, pocos: true, estado: 'venta' },
+        { id: 'S2', nombre: '#2 Running y timing', desc: 'La estructura que hace que una fiesta fluya', incluye: ['S2'], precio: 50000, siguiente: 60000, separado: 0, disp: 150, estado: 'venta' },
+        { id: 'S3', nombre: '#3 Técnica', desc: 'Conocimientos esenciales para organizadores', incluye: ['S3'], precio: 50000, siguiente: 60000, separado: 0, disp: 150, estado: 'venta' },
+        { id: 'S4', nombre: '#4 Equipo operativo', desc: 'Roles claros y un equipo coordinado el día del evento', incluye: ['S4'], precio: 50000, siguiente: 60000, separado: 0, disp: 150, estado: 'venta' }], hora: hoy };
+  }
+  var esDemo = F.param('demo') === '1';
+
+  function cargar() {
+    var p = esDemo ? Promise.resolve(demo()) : F.get('evento');
+    p.then(function (r) { ev = r; pintar(); }).catch(function (e) {
+      $('productos').innerHTML = '<div class="cerrada"><b>No pudimos cargar la inscripción</b>' + esc(F.msg(e)) + '<br><br><button class="boton fantasma" onclick="location.reload()">Reintentar</button></div>';
+    });
+  }
+
+  function sesionDe(id) { return ev.sessions.filter(function (s) { return s.id === id; })[0]; }
+  function tipoDe(id) { return ev.tipos.filter(function (t) { return t.id === id; })[0]; }
+  function totalCant() { return Object.keys(cant).reduce(function (a, k) { return a + cant[k]; }, 0); }
+  function totalPlata() { return Object.keys(cant).reduce(function (a, k) { var t = tipoDe(k); return a + (t ? t.precio * cant[k] : 0); }, 0); }
+
+  function pintar() {
+    var e = ev.evento;
+    $('prueba').hidden = !e.prueba;
+    $('bajada').textContent = e.bajada || $('bajada').textContent;
+    $('por').textContent = String(e.por || '').toUpperCase();
+    if (e.horario) $('horarioPill').textContent = e.horario.replace(/^Martes de /i, 'Martes ');
+    $('contacto').innerHTML = F.contacto(e);
+    // Chip de etapa
+    $('chip').hidden = false;
+    var et = ev.etapas[ev.etapa.actual];
+    $('chipTxt').innerHTML = '<b>' + esc(ev.etapa.nombre) + '</b>' + (et && et.hasta ? '<span class="largo">&nbsp;hasta el ' + esc(et.hasta) + '</span>' : '');
+    // Programa
+    $('listaProg').innerHTML = ev.sessions.map(function (s) {
+      return '<div class="encuentro' + (s.pasada ? ' pasada' : '') + '"><div class="num">' + esc(s.num) + '</div><div><h3>' + esc(s.nombre) + '</h3><p>' + esc(s.bajada) + '</p></div>' +
+        '<div class="fecha">' + esc(s.corta) + '<small>' + esc(F.cap(s.fecha.split(' ')[0])) + ' ' + esc(s.hora) + ' h</small></div></div>';
+    }).join('');
+    $('incluye').innerHTML = (e.incluye || []).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
+    // Etapas
+    $('etapas').innerHTML = ev.etapas.map(function (x, i) {
+      return '<span class="etapa' + (i === ev.etapa.actual ? ' actual' : i < ev.etapa.actual ? ' pasada' : '') + '">' + esc(x.nombre) + (x.hasta ? ' · hasta ' + esc(x.hasta) : '') + '</span>';
+    }).join('');
+    cuenta();
+    var hp = ev.tipos.filter(function (t) { return t.destacado || t.incluye.length > 1; })[0];
+    $('heroCard').innerHTML = '<p class="rotulo">' + esc(ev.etapa.nombre) + (et && et.hasta ? ' · hasta el ' + esc(et.hasta) : '') + '</p>' +
+      ev.sessions.map(function (s) { return '<div class="hc-fila"><span class="hc-num">' + esc(s.num) + '</span><span>' + esc(s.nombre) + '</span><b>' + esc(s.corta) + '</b></div>'; }).join('') +
+      (hp && hp.estado === 'venta' ? '<div class="hc-precio"><span>' + esc(hp.nombre) + '</span><b>' + F.plata(hp.precio) + '</b>' + (hp.separado > hp.precio ? '<small>Ahorrás ' + F.plata(hp.separado - hp.precio) + '</small>' : '') + '</div>' : '');
+    $('heroCard').hidden = false;
+    pintarProductos();
+    // Factura
+    if (ev.pideFactura) {
+      $('cajaFactura').hidden = false;
+      $('iva').innerHTML = ev.condIva.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+      mostrarFactura();
+    }
+    $('condiciones').innerHTML = 'Acepto las condiciones: ' + esc(e.condiciones);
+  }
+
+  function cuenta() {
+    if (!ev.etapa.fin || !ev.etapa.siguiente) { $('cuenta').textContent = ''; return; }
+    var falta = ev.etapa.fin - Date.now();
+    if (falta <= 0) { $('cuenta').textContent = ''; return; }
+    var d = Math.floor(falta / 864e5), h = Math.floor(falta % 864e5 / 36e5), m = Math.floor(falta % 36e5 / 6e4);
+    $('cuenta').innerHTML = 'Los precios de <b style="color:var(--texto)">' + esc(ev.etapa.nombre.toLowerCase()) + '</b> terminan en <b>' + (d ? d + ' día' + (d > 1 ? 's' : '') + ' ' : '') + h + ' h ' + ('0' + m).slice(-2) + ' min</b>';
+  }
+  setInterval(function () { if (ev) cuenta(); }, 30000);
+
+  function contador(t) {
+    var q = cant[t.id] || 0;
+    if (t.estado !== 'venta') return '<div class="estado">' + ({ agotado: 'Agotado', finalizado: 'Ya empezó', reservado: 'Sin lugar por ahora' }[t.estado] || t.estado) + '</div>';
+    if (!ev.abierta) return '';
+    if (!q) return '<button class="agregar" data-mas="' + esc(t.id) + '" type="button">Agregar</button>';
+    var lleno = totalCant() >= ev.maxCompra || q >= t.disp;
+    return '<div class="contador"><button data-menos="' + esc(t.id) + '" type="button" aria-label="Quitar">−</button><span class="n">' + q + '</span>' +
+      '<button class="mas" data-mas="' + esc(t.id) + '" type="button" aria-label="Sumar"' + (lleno ? ' disabled' : '') + '>+</button></div>';
+  }
+
+  function pintarProductos() {
+    if (!ev.abierta) {
+      $('productos').innerHTML = '<div class="cerrada"><b>La inscripción abre muy pronto</b>Mientras tanto, escribinos ' + (F.contacto(ev.evento) || '') + ' y te avisamos.</div>';
+      return;
+    }
+    var pases = ev.tipos.filter(function (t) { return t.destacado || t.incluye.length > 1; });
+    var sueltas = ev.tipos.filter(function (t) { return pases.indexOf(t) < 0; });
+    var html = pases.map(function (t) {
+      var ahorro = t.separado > t.precio ? t.separado - t.precio : 0;
+      return '<div class="pase' + (cant[t.id] ? ' elegida' : '') + '"><div><span class="sello">La mejor opción</span><h3>' + esc(t.nombre) + '</h3><p class="desc">' + esc(t.desc) + '</p>' +
+        '<div class="lista">' + t.incluye.map(function (id) { var s = sesionDe(id); return s ? '<span>' + esc(s.num + ' ' + s.nombre) + ' · ' + esc(s.corta) + '</span>' : ''; }).join('') + '</div></div>' +
+        '<div class="lado">' + (t.separado ? '<div class="antes">' + F.plata(t.separado) + ' por separado</div>' : '') + '<div class="precio">' + F.plata(t.precio) + '</div>' +
+        (ahorro ? '<span class="ahorro">Ahorrás ' + F.plata(ahorro) + '</span>' : '') +
+        (t.siguiente ? '<div class="sube">Después sube a ' + F.plata(t.siguiente) + '</div>' : '') +
+        (t.pocos && t.disp ? '<div class="sube" style="color:var(--rojo);font-weight:700">¡Quedan ' + t.disp + ' lugares!</div>' : '') + contador(t) + '</div></div>';
+    }).join('');
+    html += '<div class="grilla">' + sueltas.map(function (t) {
+      var s = t.incluye.length === 1 ? sesionDe(t.incluye[0]) : null;
+      return '<div class="card' + (cant[t.id] ? ' elegida' : '') + '"><div class="num">' + esc(s ? s.num : '✦') + '</div><h3>' + esc(s ? s.nombre : t.nombre) + '</h3>' +
+        (s ? '<div class="cuando">' + esc(F.cap(s.fecha)) + ' · ' + esc(s.hora) + ' h</div>' : '') + '<p class="desc">' + esc(t.desc) + '</p>' +
+        '<div class="precio">' + F.plata(t.precio) + '</div><div class="sube">' + (t.siguiente ? 'Después sube a ' + F.plata(t.siguiente) : '') + '</div>' +
+        (t.pocos && t.disp ? '<div class="quedan">¡Quedan ' + t.disp + ' lugares!</div>' : '') + contador(t) + '</div>';
+    }).join('') + '</div>';
+    $('productos').innerHTML = html;
+    pintarCarrito();
+  }
+
+  function pintarCarrito() {
+    var n = totalCant();
+    $('carrito').classList.toggle('ver', n > 0 && !$('checkout').classList.contains('ver'));
+    $('carTot').textContent = F.plata(totalPlata());
+    $('carDet').textContent = Object.keys(cant).filter(function (k) { return cant[k]; }).map(function (k) { return cant[k] + ' × ' + tipoDe(k).nombre; }).join(' · ');
+  }
+
+  $('productos').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    var mas = b.getAttribute('data-mas'), menos = b.getAttribute('data-menos');
+    if (mas) { if (totalCant() < ev.maxCompra) cant[mas] = (cant[mas] || 0) + 1; }
+    if (menos) { cant[menos] = Math.max(0, (cant[menos] || 0) - 1); if (!cant[menos]) delete cant[menos]; }
+    pintarProductos();
+  });
+
+  // ── Paso 2: datos ──
+  function unidades() { var l = []; ev.tipos.forEach(function (t) { for (var i = 0; i < (cant[t.id] || 0); i++) l.push(t); }); return l; }
+  var guardadas = [];
+  function pintarPersonas() {
+    // conserva lo escrito
+    document.querySelectorAll('.persona').forEach(function (p, i) { guardadas[i] = { n: p.querySelector('[data-n]').value, m: p.querySelector('[data-m]').value, yo: (p.querySelector('[data-yo]') || {}).checked }; });
+    $('personas').innerHTML = unidades().map(function (t, i) {
+      var g = guardadas[i] || { yo: i === 0 }, yo = i === 0 && g.yo !== false;
+      return '<div class="persona" data-i="' + i + '"><div class="cab"><b>Persona ' + (i + 1) + '</b><span class="tag">' + esc(t.nombre) + '</span></div>' +
+        (i === 0 ? '<label class="check" style="margin-bottom:10px"><input type="checkbox" data-yo' + (yo ? ' checked' : '') + '><span>Soy yo (uso mis datos de arriba)</span></label>' : '') +
+        '<div class="campos"' + (yo ? ' hidden' : '') + '><div class="campo"><label>Nombre y apellido</label><input data-n value="' + esc(g.n || '') + '"></div>' +
+        '<div class="campo"><label>Mail (ahí le llega el link)</label><input data-m type="email" inputmode="email" value="' + esc(g.m || '') + '"></div></div></div>';
+    }).join('');
+  }
+  $('personas').addEventListener('change', function (e) {
+    if (e.target.hasAttribute('data-yo')) e.target.closest('.persona').querySelector('.campos').hidden = e.target.checked;
+  });
+  function pintarResumen() {
+    $('lineas').innerHTML = ev.tipos.filter(function (t) { return cant[t.id]; }).map(function (t) {
+      return '<div class="linea"><span>' + cant[t.id] + ' × ' + esc(t.nombre) + '</span><span>' + F.plata(t.precio * cant[t.id]) + '</span></div>';
+    }).join('');
+    $('total').textContent = F.plata(totalPlata());
+    $('notaEtapa').textContent = 'Precio de ' + ev.etapa.nombre.toLowerCase() + '. Tenés unos minutos para pagar: el lugar queda reservado mientras tanto.';
+  }
+  function mostrarFactura() { var cf = $('iva').value === 'Consumidor Final'; document.querySelectorAll('[data-fac]').forEach(function (x) { x.hidden = cf; }); }
+  $('iva').addEventListener('change', mostrarFactura);
+
+  $('continuar').addEventListener('click', function () {
+    $('vitrina').style.display = 'none'; $('checkout').classList.add('ver');
+    pintarPersonas(); pintarResumen(); pintarCarrito();
+    $('tienda').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(function () { $('nombre').focus({ preventScroll: true }); }, 400);
+  });
+  $('volver').addEventListener('click', function () {
+    pintarPersonas(); $('checkout').classList.remove('ver'); $('vitrina').style.display = ''; pintarProductos();
+    $('tienda').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  function error(t, campo) {
+    $('error').textContent = t; $('error').classList.add('ver');
+    if (campo) { campo.classList.add('mal'); campo.focus(); campo.addEventListener('input', function f() { campo.classList.remove('mal'); campo.removeEventListener('input', f); }); }
+  }
+  var mailRe = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault(); if (enviando) return;
+    $('error').classList.remove('ver');
+    var nombre = $('nombre').value.trim(), mail = $('mail').value.trim().toLowerCase(), tel = $('tel').value.trim();
+    if (nombre.length < 3 || nombre.indexOf(' ') < 0) return error('Completá tu nombre y apellido.', $('nombre'));
+    if (!mailRe.test(mail)) return error('Revisá tu mail.', $('mail'));
+    if (tel.replace(/\D/g, '').length < 8) return error('Completá tu WhatsApp con código de área.', $('tel'));
+    var us = unidades(), asist = [];
+    var ps = document.querySelectorAll('.persona');
+    for (var i = 0; i < ps.length; i++) {
+      var yo = ps[i].querySelector('[data-yo]'), n = ps[i].querySelector('[data-n]'), m = ps[i].querySelector('[data-m]');
+      if (yo && yo.checked) { asist.push({ n: nombre, m: mail, t: us[i].id }); continue; }
+      if (n.value.trim().length < 3) return error('Completá el nombre de la persona ' + (i + 1) + '.', n);
+      if (!mailRe.test(m.value.trim())) return error('Revisá el mail de la persona ' + (i + 1) + '.', m);
+      asist.push({ n: n.value.trim(), m: m.value.trim().toLowerCase(), t: us[i].id });
+    }
+    var fac = null;
+    if (ev.pideFactura) {
+      fac = { iva: $('iva').value, doc: $('dni').value, razon: nombre, domicilio: '' };
+      if (fac.iva !== 'Consumidor Final') {
+        fac.doc = $('cuit').value; fac.razon = $('razon').value.trim(); fac.domicilio = $('domicilio').value.trim();
+        if (fac.doc.replace(/\D/g, '').length !== 11) return error('Revisá el CUIT (11 números).', $('cuit'));
+        if (fac.razon.length < 3) return error('Completá la razón social.', $('razon'));
+      }
+    }
+    if (!$('acepta').checked) return error('Tenés que aceptar las condiciones.');
+    if (esDemo) return error('Esto es una vista de ejemplo: acá se abriría Mercado Pago.');
+    enviando = true; $('pagar').disabled = true; $('pagar').textContent = 'Reservando tu lugar…';
+    F.post('orden', { nombre: nombre, mail: mail, tel: tel, dni: $('dni').value, items: Object.keys(cant).map(function (k) { return { t: k, q: cant[k] }; }),
+      asistentes: asist, facturacion: fac, acepta: true }).then(function (r) {
+      try { localStorage.setItem('es_ultima', JSON.stringify({ o: r.orden, k: r.clave, t: Date.now() })); } catch (x) { }
+      $('pagar').textContent = 'Abriendo Mercado Pago…';
+      location.href = r.pagar;
+    }).catch(function (x) {
+      enviando = false; $('pagar').disabled = false; $('pagar').textContent = 'Ir a pagar';
+      error(F.msg(x));
+      if (/agotado|quedan|no quedan|ya no está/i.test(x.message)) F.get('evento').then(function (r) { ev = r; }).catch(function () { });
+    });
+  });
+
+  cargar();
+})();
+</script>
+</body>
+</html>

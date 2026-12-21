@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu inscripción · Event Sessions</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0F13">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="luces"></div>
+<div id="prueba" class="prueba" hidden>MODO PRUEBA · esta compra no es real</div>
+<div class="franja"><div class="envoltura"><a class="marca-mini" href="./">Event <b>Sessions.</b></a></div></div>
+
+<main class="envoltura">
+  <div id="contenido"><div class="cargando"><div class="spinner"></div>Buscando tu compra…</div></div>
+</main>
+
+<footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span><span id="contacto"></span></div></footer>
+
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script>
+(function () {
+  var $ = F.$, esc = F.esc, o = F.param('o'), k = F.param('k'), pago = F.param('payment_id') || F.param('collection_id'), intentos = 0;
+  var estadoMP = F.param('status') || F.param('collection_status');
+
+  function cabeza(icono, clase, titulo, texto) {
+    return '<div class="ok-hero"><div class="icono ' + clase + '">' + icono + '</div><h1>' + titulo + '</h1>' + (texto ? '<p>' + texto + '</p>' : '') + '</div>';
+  }
+  function pintar(r) {
+    $('prueba').hidden = !(r.evento && r.evento.prueba);
+    if (r.evento) $('contacto').innerHTML = F.contacto(r.evento);
+    var nom = esc(String(r.nombre || '').split(' ')[0]);
+    if (['Aprobada', 'Manual', 'Revisar'].indexOf(r.estado) >= 0 && r.inscriptos.length) {
+      var vistos = {}, filas = [];
+      r.inscriptos.forEach(function (p) { p.sessions.forEach(function (s) { var key = s.num; (vistos[key] = vistos[key] || { s: s, quienes: [] }).quienes.push(p.nombre); }); });
+      Object.keys(vistos).map(function (x) { return vistos[x]; }).sort(function (a, b) { return (a.s.inicio || 0) - (b.s.inicio || 0); }).forEach(function (v) {
+        var s = v.s, cal = s.inicio ? F.agendar(s.num + ' ' + s.nombre + ' · Event Sessions', s.inicio, 3, 'Encuentro online y en vivo. El link de Google Meet te llega por mail el día anterior.') : '';
+        filas.push('<div class="encuentro"><div class="num">' + esc(s.num) + '</div><div><h3>' + esc(s.nombre) + '</h3><p>' + esc(F.cap(s.fecha)) + ' · ' + esc(s.hora) + ' h' +
+          (r.inscriptos.length > 1 ? '<br><span style="font-size:13px">' + v.quienes.map(esc).join(', ') + '</span>' : '') + '</p></div>' +
+          (cal ? '<a href="' + esc(cal) + '" target="_blank" rel="noopener">+ Agendar</a>' : '<span></span>') + '</div>');
+      });
+      $('contenido').innerHTML = cabeza('✓', '', '¡Nos vemos,<br>' + nom + '!', 'Tu inscripción está confirmada. Te mandamos los detalles a <b style="color:var(--texto)">' + esc(r.mail) + '</b>.') +
+        '<div class="angosto"><p class="rotulo">Tus encuentros</p><div class="programa mis">' + filas.join('') + '</div>' +
+        '<div class="aviso-link"><b>¿Y el link de Meet?</b> Te llega por mail el día anterior a cada encuentro y otra vez 2 horas antes. Si no lo ves, revisá spam o promociones.</div>' +
+        '<p style="color:var(--tenue);font-size:13px;margin-top:22px">Compra ' + esc(r.orden) + ' · ' + esc(r.detalle) + (r.total ? ' · ' + F.plata(r.total) : '') + '</p></div>';
+      try { localStorage.removeItem('es_ultima'); } catch (x) { }
+      return;
+    }
+    if (r.estado === 'Pendiente') {
+      var rechazado = /rejected|failure|null/.test(estadoMP);
+      if (!rechazado && intentos < 24) { // ~2 minutos esperando la confirmación
+        $('contenido').innerHTML = cabeza('<div class="spinner" style="margin:0;width:34px;height:34px"></div>', 'espera', 'Confirmando<br>tu pago…', 'Esto tarda unos segundos. No cierres esta página.');
+        intentos++; setTimeout(consultar, 5000); return;
+      }
+      var falta = r.vence ? Math.max(0, Math.round((r.vence - Date.now()) / 60000)) : 0;
+      $('contenido').innerHTML = cabeza('!', 'espera', rechazado ? 'El pago no<br>se completó' : 'Todavía no<br>vemos el pago',
+        (rechazado ? 'No pasó nada: no se te cobró. ' : 'Si ya pagaste, puede demorar unos minutos: te llega un mail apenas se acredite. ') +
+        (falta ? 'Tu lugar sigue reservado ' + falta + ' minuto' + (falta > 1 ? 's' : '') + ' más.' : '')) +
+        '<div style="text-align:center"><a class="cta-hero" href="./#tienda">Volver a intentar</a></div>';
+      return;
+    }
+    if (r.estado === 'Vencida') {
+      $('contenido').innerHTML = cabeza('⏱', 'mal', 'La reserva<br>venció', 'Pasó el tiempo para pagar y liberamos el lugar. Si se te cobró, escribinos y lo resolvemos.') +
+        '<div style="text-align:center"><a class="cta-hero" href="./#tienda">Volver a la inscripción</a></div>';
+      return;
+    }
+    $('contenido').innerHTML = cabeza('!', 'mal', 'Estamos<br>revisando', 'Hay algo para revisar en esta compra (' + esc(r.estado) + '). Te escribimos a ' + esc(r.mail) + '.');
+  }
+  function consultar() {
+    var p = { o: o, k: k }; if (pago) p.pago = pago; if (intentos > 0) p.revisar = 1;
+    F.get('estado', p).then(pintar).catch(function (e) {
+      $('contenido').innerHTML = cabeza('!', 'mal', 'Ups', esc(F.msg(e))) + '<div style="text-align:center"><button class="boton fantasma" onclick="location.reload()">Reintentar</button></div>';
+    });
+  }
+  if (!o || !k) $('contenido').innerHTML = cabeza('?', 'mal', 'Falta el link', 'Abrí esta página desde el botón del mail de confirmación.');
+  else consultar();
+})();
+</script>
+</body>
+</html>
