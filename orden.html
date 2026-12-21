@@ -48,7 +48,7 @@
       });
       $('contenido').innerHTML = cabeza('✓', '', '¡Nos vemos,<br>' + nom + '!', 'Tu inscripción está confirmada. Te mandamos los detalles a <b style="color:var(--texto)">' + esc(r.mail) + '</b>.') +
         '<div class="angosto"><p class="rotulo">Tus encuentros</p><div class="programa mis">' + filas.join('') + '</div>' +
-        '<div class="aviso-link"><b>¿Y el link de Meet?</b> Te llega por mail el día anterior a cada encuentro y otra vez 2 horas antes. Si no lo ves, revisá spam o promociones.</div>' +
+        '<div class="aviso-link"><b>¿Y el link de Meet?</b> Te llega por mail apenas esté listo, y te lo recordamos el día anterior a cada encuentro a las 19 h. Si no lo ves, revisá spam o promociones.</div>' +
         '<p style="color:var(--tenue);font-size:13px;margin-top:22px">Compra ' + esc(r.orden) + ' · ' + esc(r.detalle) + (r.total ? ' · ' + F.plata(r.total) : '') + '</p></div>';
       try { localStorage.removeItem('es_ultima'); } catch (x) { }
       return;

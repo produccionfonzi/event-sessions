@@ -1,6 +1,6 @@
 /**
  * EVENT SESSIONS · TICKETERA — inscripciones con Mercado Pago, mails y recordatorios con el link de Meet
- * Versión 1.0.0 · basada en el motor de Fonzi Entradas (v1.20.7), simplificado para encuentros online.
+ * Versión 1.1.0 · consola web para cargar los links de Meet (se mandan solos) · recordatorio el día anterior a las 19 h · basada en el motor de Fonzi Entradas (v1.20.7), simplificado para encuentros online.
  *
  * Esta planilla es el "motor": guarda las Sessions, lo que se vende, las órdenes y los inscriptos,
  * habla con Mercado Pago y manda los mails. La tienda (index.html) y la página de la compra (orden.html)
@@ -11,7 +11,7 @@
  * NUNCA "Nueva implementación" (cambiaría la URL del API).
  */
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const TZ = 'America/Argentina/Buenos_Aires';
 const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar' };
 const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
@@ -42,16 +42,18 @@ const AJ = [
   ['AVISO_VENTAS', 'Avisar cada venta a (mails separados por coma)', ''],
   ['WHATSAPP', 'WhatsApp de consultas (solo números, con 549)', ''],
   ['INSTAGRAM', 'Instagram (sin @)', ''],
+  ['LINK_AL_CARGAR', 'Mandar el link de Meet a los inscriptos apenas se carga', true],
   ['RECORD_1', 'Recordatorio el día anterior (con el link)', true],
-  ['RECORD_2', 'Recordatorio 2 horas antes (con el link)', true],
+  ['RECORD_HORA', 'Hora del recordatorio del día anterior (0 a 23)', 19],
+  ['RECORD_2', 'Recordatorio 2 horas antes (con el link)', false],
   ['CONDICIONES', 'Condiciones (las aceptan al comprar)', 'La inscripción es personal. Los encuentros no se graban: si no podés asistir, podés recuperarlo en la próxima edición. No se hacen devoluciones salvo que se suspenda el encuentro.'],
   ['MP_DESCRIPTOR', 'Texto en el resumen de la tarjeta', 'EVENTSESSIONS']
 ];
 const AJ_FILA = {}; AJ.forEach((a, i) => AJ_FILA[a[0]] = F0 + i);
 
 // Columnas
-const SC = { ID: 1, NUM: 2, NOMBRE: 3, BAJADA: 4, FECHA: 5, HORA: 6, CUPO: 7, MEET: 8, MATERIAL: 9, INSC: 10, RES: 11, DISP: 12, REC1: 13, REC2: 14 };
-const SNC = 14;
+const SC = { ID: 1, NUM: 2, NOMBRE: 3, BAJADA: 4, FECHA: 5, HORA: 6, CUPO: 7, MEET: 8, MATERIAL: 9, INSC: 10, RES: 11, DISP: 12, REC1: 13, REC2: 14, LINKENV: 15 };
+const SNC = 15;
 const TC = { ID: 1, NOMBRE: 2, DESC: 3, INCLUYE: 4, P1: 5, P2: 6, P3: 7, HASTA: 8, ACTIVO: 9, DEST: 10, VEND: 11 };
 const TNC = 11;
 const OC = { ID: 1, CREADA: 2, ESTADO: 3, NOMBRE: 4, MAIL: 5, DNI: 6, TEL: 7, DETALLE: 8, ITEMS: 9, ASIST: 10, TOTAL: 11, ETAPA: 12, VENCE: 13,
@@ -146,6 +148,7 @@ function onOpen() {
     .addItem('Revisar pagos pendientes con Mercado Pago', 'menuRevisarPendientes')
     .addSeparator()
     .addItem('Configurar Mercado Pago (Access Token)', 'menuToken')
+    .addItem('Clave de la consola', 'menuClaveConsola')
     .addItem('Instalar / reparar', 'instalar')
     .addToUi();
 }
@@ -221,8 +224,8 @@ const SESSIONS_INI = [
 function crearSessions_(ss) {
   const sh = obtener_(ss, H.SES);
   titulo_(sh, '🗓 Sessions', 'Una fila por encuentro. Cargá el cupo, el link de Meet y el link del material. Las columnas grises las completa el sistema.', SNC);
-  cabecera_(sh, ['ID', '#', 'Nombre', 'Bajada', 'Fecha', 'Hora de inicio', 'Cupo', 'Link de Meet', 'Link del material', 'Inscriptos', 'Reservados', 'Disponibles', 'Recordatorio día anterior', 'Recordatorio 2 h antes'],
-    [50, 45, 170, 330, 95, 80, 65, 230, 230, 85, 85, 90, 110, 110]);
+  cabecera_(sh, ['ID', '#', 'Nombre', 'Bajada', 'Fecha', 'Hora de inicio', 'Cupo', 'Link de Meet', 'Link del material', 'Inscriptos', 'Reservados', 'Disponibles', 'Recordatorio día anterior', 'Recordatorio 2 h antes', 'Link enviado'],
+    [50, 45, 170, 330, 95, 80, 65, 230, 230, 85, 85, 90, 110, 110, 130]);
   if (!String(sh.getRange(F0, 1).getValue()).trim()) {
     sh.getRange(F0, 1, SESSIONS_INI.length, 8).setValues(SESSIONS_INI.map(s => [s[0], s[1], s[2], s[3], new Date(s[4] + 'T12:00:00-03:00'), '18:00', 150, '']));
   }
@@ -230,9 +233,9 @@ function crearSessions_(ss) {
   sh.getRange(F0, SC.FECHA, n, 1).setNumberFormat('ddd dd/mm/yyyy');
   sh.getRange(F0, SC.HORA, n, 1).setNumberFormat('@');
   sh.getRange(F0, SC.INSC, n, 3).setBackground(C.claro).setFontWeight('bold').setHorizontalAlignment('center');
-  sh.getRange(F0, SC.REC1, n, 2).setBackground(C.claro).setFontColor(C.gris).setFontSize(9);
+  sh.getRange(F0, SC.REC1, n, 3).setBackground(C.claro).setFontColor(C.gris).setFontSize(9);
   sh.getRange(F0, SC.NOMBRE, n, 1).setFontWeight('bold');
-  proteger_(sh.getRange(F0, SC.INSC, n, 5), 'Lo completa el sistema');
+  proteger_(sh.getRange(F0, SC.INSC, n, 6), 'Lo completa el sistema');
 }
 
 function crearTipos_(ss) {
@@ -332,8 +335,9 @@ function crearAyuda_(ss) {
     ['• Si alguien te paga por transferencia o le regalás un lugar: pestaña Altas manuales → completá la fila → tildá Procesar → menú 🎟 → Procesar altas manuales.', ''],
     ['• Para dar de baja a alguien: en Inscriptos cambiá Estado a "Anulada". Libera el lugar y deja de recibir los links. (Si hay que devolver plata, se hace desde Mercado Pago.)', ''],
     ['Antes de cada Session', 'h'],
-    ['• Pegá el link de Meet en la pestaña Sessions. El sistema manda solo un recordatorio con el link el día anterior (a las 11 h) y otro 2 horas antes.', ''],
-    ['• Si el link no está cargado a tiempo, no se manda nada y les llega un aviso a los mails de "Avisar cada venta".', ''],
+    ['• Cargá el link de Meet en la consola web (sitio/consola.html) o en la pestaña Sessions. Apenas se carga, le llega a cada inscripto (si se carga en la planilla, en menos de 10 minutos). Quien se inscribe después lo recibe en el mail de confirmación.', ''],
+    ['• El día anterior a las 19 h sale solo un recordatorio individual con el link (la hora se cambia en Ajustes). Si cambiás el link, se manda el nuevo a todos.', ''],
+    ['• Si el día anterior el link todavía no está cargado, les llega un aviso a los mails de "Avisar cada venta".', ''],
     ['• Para mandarlo a mano en cualquier momento: menú 🎟 → Mandar el link de Meet de una Session ahora.', ''],
     ['• Después del encuentro: pegá el link del material (Drive) y usá menú 🎟 → Mandar el material de una Session.', ''],
     ['Precios y etapas', 'h'],
@@ -377,7 +381,7 @@ function sessions_() {
     hora = String(hora || '18:00').trim();
     return { fila: F0 + i, id: id, num: String(r[SC.NUM - 1] || '').trim(), nombre: String(r[SC.NOMBRE - 1] || '').trim(), bajada: String(r[SC.BAJADA - 1] || '').trim(),
       dia: dia, hora: hora, inicio: instante_(dia, hora), cupo: Math.max(0, Math.floor(num_(r[SC.CUPO - 1]))),
-      meet: String(r[SC.MEET - 1] || '').trim(), material: String(r[SC.MATERIAL - 1] || '').trim(), rec1: r[SC.REC1 - 1], rec2: r[SC.REC2 - 1] };
+      meet: String(r[SC.MEET - 1] || '').trim(), material: String(r[SC.MATERIAL - 1] || '').trim(), rec1: r[SC.REC1 - 1], rec2: r[SC.REC2 - 1], linkEnv: String(r[SC.LINKENV - 1] || '') };
   }).filter(s => s.id && s.nombre);
 }
 function tiposTodos_() {
@@ -474,6 +478,7 @@ function rutear_(a, p) {
     case 'evento': return apiEvento_();
     case 'orden': return apiCrearOrden_(p);
     case 'estado': return apiEstado_(p);
+    case 'consola': return apiConsola_(p);
     case 'ping': return { version: VERSION, hora: Date.now() };
     default: throw new Error('Acción desconocida');
   }
@@ -839,8 +844,9 @@ function enviarMailsOrden_(ordenId) {
   if (!ins.length) throw new Error('La orden no tiene inscriptos válidos.');
   const ses = {}; sessions_().forEach(s => ses[s.id] = s);
   const porMail = {}; ins.forEach(x => { (porMail[x.mail] = porMail[x.mail] || { nombre: x.nombre, sesiones: {}, tipos: [] }); x.sessions.forEach(s => porMail[x.mail].sesiones[s] = 1); porMail[x.mail].tipos.push(x.tipo); });
-  const tablaDe = ids => '<table style="width:100%;border-collapse:collapse;margin:8px 0 4px">' + Object.keys(ids).map(id => ses[id]).filter(Boolean).sort((a, b) => (a.inicio || 0) - (b.inicio || 0)).map(s => filaSession_(s)).join('') + '</table>';
-  const meet = '<div style="background:#F4F6F1;border-left:4px solid #D4F53C;padding:12px 14px;border-radius:8px;margin-top:16px;font-size:14px"><b>¿Y el link?</b> Te mandamos el link de Google Meet por mail el día anterior a cada encuentro y otra vez 2 horas antes. Agendá los martes de 18 a 21 h 😉</div>';
+  const conLink = s => (s.meet && s.inicio && s.inicio.getTime() > Date.now() && props_().getProperty('linkEnviado_' + s.id) === s.meet) ? '<br><a href="' + esc_(s.meet) + '" style="color:#3E5A00;font-size:13px;font-weight:bold">Entrar a Google Meet →</a>' : '';
+  const tablaDe = ids => '<table style="width:100%;border-collapse:collapse;margin:8px 0 4px">' + Object.keys(ids).map(id => ses[id]).filter(Boolean).sort((a, b) => (a.inicio || 0) - (b.inicio || 0)).map(s => filaSession_(s, conLink(s))).join('') + '</table>';
+  const meet = '<div style="background:#F4F6F1;border-left:4px solid #D4F53C;padding:12px 14px;border-radius:8px;margin-top:16px;font-size:14px"><b>¿Y el link?</b> Te llega por mail apenas esté listo, y te lo recordamos el día anterior a cada encuentro a las ' + esc_(aj.RECORD_HORA || 19) + ' h. Agendá los martes de 18 a 21 h 😉</div>';
   const link = linkOrden_(aj, o);
   // Quien compró
   const otros = Object.keys(porMail).filter(m => m !== o.mail);
@@ -877,13 +883,14 @@ function mandarLink_(s, cual) {
   if (!s.meet) throw new Error('Falta el link de Meet de ' + s.num + ' ' + s.nombre + ' en la pestaña Sessions.');
   const destinos = {}; leer_(H.INS, INC).v.map(filaIns_).filter(x => x.estado === IE.VAL && x.sessions.indexOf(s.id) >= 0).forEach(x => destinos[x.mail] = x.nombre);
   const mails = Object.keys(destinos);
-  const cuando = cual === 'hoy' ? 'Hoy a las ' + s.hora + ' h arrancamos. Te dejamos el link para entrar:' : cual === 'dia' ? 'Mañana nos vemos. Guardate el link para entrar:' : 'Te dejamos el link del encuentro:';
+  const cuando = cual === 'hoy' ? 'Hoy a las ' + s.hora + ' h arrancamos. Te dejamos el link para entrar:' : cual === 'dia' ? 'Mañana a las ' + s.hora + ' h nos vemos. Guardate el link para entrar:'
+    : cual === 'cambio' ? 'Cambió el link del encuentro. Usá este nuevo (el anterior ya no sirve):' : 'Ya está el link para entrar al encuentro. Guardalo, y el día anterior te lo recordamos:';
   mails.forEach(m => {
     const c = '<p style="margin:0 0 4px;font-size:20px"><b>¡Hola, ' + esc_(String(destinos[m]).split(' ')[0]) + '!</b></p><p style="margin:0 0 8px">' + esc_(cuando) + '</p>' +
       '<table style="width:100%;border-collapse:collapse;margin:8px 0">' + filaSession_(s, s.bajada ? '<br><span style="font-size:13px;color:#5D6673">' + esc_(s.bajada) + '</span>' : '') + '</table>' +
       boton_('Entrar a Google Meet', s.meet) +
       '<p style="font-size:13px;color:#5D6673;margin-top:14px">Link: <a href="' + esc_(s.meet) + '" style="color:#3E5A00">' + esc_(s.meet) + '</a><br>Te recomendamos entrar 5 minutos antes, con cámara y algo para anotar. Hay un break de 15 minutos.</p>';
-    enviarMail_(m, (cual === 'hoy' ? 'Hoy ' + s.hora + ' h · ' : cual === 'dia' ? 'Mañana · ' : '') + s.num + ' ' + s.nombre + ' · link de Meet', plantilla_(aj, s.num + ' · ' + s.nombre.toUpperCase(), c));
+    enviarMail_(m, (cual === 'hoy' ? 'Hoy ' + s.hora + ' h · ' : cual === 'dia' ? 'Mañana · ' : cual === 'cambio' ? 'Nuevo link · ' : 'Tu link · ') + s.num + ' ' + s.nombre + ' · ' + cap_(fechaLarga_(s.dia)), plantilla_(aj, s.num + ' · ' + s.nombre.toUpperCase(), c));
   });
   return mails.length;
 }
@@ -898,6 +905,27 @@ function mandarMaterial_(s) {
   });
   return Object.keys(destinos).length;
 }
+
+/**
+ * Manda el link de Meet apenas se carga (o cambia) en una Session que todavía no empezó.
+ * Recuerda qué link mandó a cada Session para no repetirlo. Devuelve [{s, n}] de lo enviado.
+ */
+function enviarLinksNuevos_(soloId) {
+  const aj = ajustes_(); if (aj.LINK_AL_CARGAR !== true) return [];
+  const sh = hoja_(H.SES), ahora = Date.now(), hechos = [];
+  sessions_().forEach(s => {
+    if (soloId && s.id !== soloId) return;
+    if (!s.meet || !s.inicio || s.inicio.getTime() < ahora) return;
+    const clave = 'linkEnviado_' + s.id, antes = props_().getProperty(clave);
+    if (antes === s.meet) return;
+    const n = mandarLink_(s, antes ? 'cambio' : 'nuevo');
+    props_().setProperty(clave, s.meet);
+    sh.getRange(s.fila, SC.LINKENV).setValue('✓ ' + n + ' mails · ' + Utilities.formatDate(new Date(), TZ, 'dd/MM HH:mm'));
+    hechos.push({ s: s, n: n });
+  });
+  return hechos;
+}
+function meetOk_(u) { return /^https:\/\/(meet\.google\.com|[\w.-]*zoom\.us)\/[\w\-/?=&.]+$/.test(String(u || '').trim()); }
 
 // ───────────────────────── TAREAS AUTOMÁTICAS ─────────────────────────
 /** Cada 10 minutos: vence reservas sin pagar, revisa pagos pendientes y actualiza el Panel. */
@@ -914,6 +942,7 @@ function cadaDiezMinutos() {
     });
     SpreadsheetApp.flush();
   } finally { lock.releaseLock(); }
+  try { enviarLinksNuevos_(); } catch (e) { console.error('links', e); }
   if (props_().getProperty('MP_TOKEN')) revisar.slice(0, 15).forEach(id => { try { const o = buscarOrden_(id); if (o && o.estado === EST.PEND) revisarOrden_(o); } catch (e) { console.error(e); } });
   borrarCacheEvento_();
   actualizarTodo_();
@@ -926,8 +955,9 @@ function cadaHora() {
     if (!s.inicio) return;
     const falta = s.inicio.getTime() - ahora;
     const manana = Utilities.formatDate(new Date(s.inicio.getTime() - 86400000), TZ, 'yyyy-MM-dd') === hoyAr;
-    // Día anterior, desde las 11 h
-    if (aj.RECORD_1 === true && !s.rec1 && manana && horaAr >= 11 && falta > 3 * 3600000) {
+    // Día anterior, desde la hora de Ajustes (19 h)
+    const horaRec = Math.min(23, Math.max(0, Math.floor(num_(aj.RECORD_HORA === '' ? 19 : aj.RECORD_HORA))));
+    if (aj.RECORD_1 === true && !s.rec1 && manana && horaAr >= horaRec && falta > 3 * 3600000) {
       if (!s.meet) faltan.push(s); else { const n = mandarLink_(s, 'dia'); sh.getRange(s.fila, SC.REC1).setValue('✓ ' + n + ' mails · ' + Utilities.formatDate(new Date(), TZ, 'dd/MM HH:mm')); }
     }
     // 2 horas antes
@@ -1025,6 +1055,56 @@ function escribirPanel_() {
   sh.getRange(fila0 + 1, 4, ses.length, 3).setHorizontalAlignment('center');
   sh.getRange(f2 + 1, 5, Math.max(1, disp.length), 1).setHorizontalAlignment('center');
   if (aj.SITIO) sh.getRange(f2 + disp.length + 3, 2).setValue('Tienda: ' + aj.SITIO).setFontColor(C.gris);
+}
+
+// ───────────────────────── CONSOLA WEB ─────────────────────────
+function hash_(t) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'es|' + String(t)).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
+function apiConsola_(p) {
+  const cache = CacheService.getScriptCache(), fallas = Number(cache.get('consola_fallas') || 0);
+  if (fallas >= 20) throw new Error('Demasiados intentos. Probá en 10 minutos.');
+  const guardada = props_().getProperty('CONSOLA_CLAVE');
+  if (!guardada) throw new Error('Falta crear la clave de la consola (planilla → 🎟 Event Sessions → Clave de la consola).');
+  if (!p.clave || hash_(p.clave) !== guardada) { cache.put('consola_fallas', String(fallas + 1), 600); throw new Error('Clave incorrecta.'); }
+  let msg = '';
+  if (p.op === 'link') {
+    const id = String(p.id || '').toUpperCase(), url = String(p.url || '').trim(), s = sessions_().find(x => x.id === id);
+    if (!s) throw new Error('No encontré esa Session.');
+    if (url && !meetOk_(url)) throw new Error('Ese link no parece de Google Meet (tiene que empezar con https://meet.google.com/).');
+    const lock = LockService.getScriptLock(); if (!lock.tryLock(25000)) throw new Error('El sistema está ocupado. Probá en unos segundos.');
+    try {
+      hoja_(H.SES).getRange(s.fila, SC.MEET).setValue(url);
+      SpreadsheetApp.flush();
+      if (!url) msg = 'Link borrado.';
+      else if (s.inicio && s.inicio.getTime() < Date.now()) msg = 'Guardado. El encuentro ya pasó, así que no se mandó nada.';
+      else {
+        const h = enviarLinksNuevos_(id);
+        msg = h.length ? 'Guardado ✓ Se lo mandamos a ' + h[0].n + ' persona' + (h[0].n === 1 ? '' : 's') + '.' : (ajustes_().LINK_AL_CARGAR === true ? 'Guardado ✓ (ese link ya se había mandado).' : 'Guardado ✓ Va en el recordatorio del día anterior.');
+      }
+    } finally { lock.releaseLock(); }
+    borrarCacheEvento_(); try { actualizarTodo_(); } catch (e) { }
+  }
+  const aj = ajustes_(), ocup = ocupacion_(), ahora = Date.now(), horaRec = aj.RECORD_HORA === '' ? 19 : aj.RECORD_HORA;
+  const ins = leer_(H.INS, INC).v.map(filaIns_).filter(x => x.estado === IE.VAL);
+  const ords = leer_(H.ORD, ONC).v;
+  const pagadas = ords.filter(r => r[OC.ESTADO - 1] === EST.APROB || r[OC.ESTADO - 1] === EST.MANUAL);
+  const personas = {}; ins.forEach(x => personas[x.mail] = 1);
+  return {
+    msg: msg, abierta: aj.VENTA_ABIERTA === true, prueba: aj.PRUEBA === true, etapa: infoEtapas_(aj)[etapa_(aj, ahora)].nombre, horaRec: horaRec, alCargar: aj.LINK_AL_CARGAR === true,
+    numeros: { personas: Object.keys(personas).length, inscripciones: ins.length, recaudado: pagadas.reduce((a, r) => a + num_(r[OC.TOTAL - 1]), 0),
+      revisar: ords.filter(r => r[OC.ESTADO - 1] === EST.REVISAR).length },
+    sessions: sessions_().map(s => { const o = ocup[s.id] || { insc: 0, res: 0 }; return { id: s.id, num: s.num, nombre: s.nombre, fecha: cap_(fechaLarga_(s.dia)), hora: s.hora,
+      pasada: s.inicio ? s.inicio.getTime() < ahora : false, cupo: s.cupo, insc: o.insc, meet: s.meet, linkEnv: s.linkEnv, rec1: String(s.rec1 || ''), material: s.material }; }),
+    ultimas: pagadas.slice(-12).reverse().map(r => ({ id: r[OC.ID - 1], fecha: r[OC.APROBADA - 1] instanceof Date ? r[OC.APROBADA - 1].getTime() : (r[OC.CREADA - 1] instanceof Date ? r[OC.CREADA - 1].getTime() : null),
+      nombre: r[OC.NOMBRE - 1], detalle: r[OC.DETALLE - 1], total: num_(r[OC.TOTAL - 1]) }))
+  };
+}
+function menuClaveConsola() {
+  const t = pedir_('Clave de la consola', 'Elegí una clave para entrar a la consola web (mínimo 6 caracteres). Si ya había una, la reemplaza.');
+  if (t == null) return;
+  if (t.length < 6) return aviso_('La clave tiene que tener al menos 6 caracteres.');
+  props_().setProperty('CONSOLA_CLAVE', hash_(t));
+  const aj = ajustes_();
+  aviso_('Clave guardada ✓' + (aj.SITIO ? '\n\nLa consola está en ' + aj.SITIO + '/consola.html' : ''));
 }
 
 // ───────────────────────── MENÚ: ACCIONES ─────────────────────────

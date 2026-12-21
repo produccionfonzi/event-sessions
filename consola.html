@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consola · Event Sessions</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0F13">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  .login { max-width: 420px; margin: 12vh auto 0; }
+  .login .h2 { text-align: center; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+  .num { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 16px 18px; }
+  .num small { display: block; font-size: 12px; letter-spacing: 1.5px; font-weight: 800; color: var(--tenue); text-transform: uppercase; }
+  .num b { font-size: 28px; letter-spacing: -.5px; }
+  .num.alerta b { color: var(--rojo); }
+  .estado-venta { display: flex; gap: 8px; flex-wrap: wrap; margin: -8px 0 22px; }
+  .ses { display: grid; grid-template-columns: 64px 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--borde); border-radius: 20px; padding: 20px; margin-bottom: 12px; }
+  .ses.pasada { opacity: .5; }
+  .ses .n { font-family: var(--serif); font-style: italic; color: var(--lima); font-size: 42px; line-height: 1; }
+  .ses h3 { margin: 0; font-size: 18px; text-transform: uppercase; letter-spacing: .3px; }
+  .ses .meta { color: var(--suave); font-size: 14px; margin: 2px 0 12px; }
+  .ses .meta b { color: var(--texto); }
+  .fila-link { display: flex; gap: 10px; }
+  .fila-link input { flex: 1; min-width: 0; background: var(--negro); border: 1px solid var(--borde2); border-radius: 12px; padding: 13px 14px; color: var(--texto); font-size: 15px; font-family: inherit; outline: none; }
+  .fila-link input:focus { border-color: var(--lima); }
+  .fila-link .boton { padding: 12px 20px; font-size: 15px; }
+  .marcas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 13px; }
+  .marca { border: 1px solid var(--borde2); border-radius: 20px; padding: 4px 11px; color: var(--suave); }
+  .marca.ok { border-color: rgba(212,245,60,.5); color: var(--lima); }
+  .marca.falta { border-color: rgba(255,122,107,.5); color: var(--rojo); }
+  .res { font-size: 14px; margin-top: 10px; min-height: 0; }
+  .res.ok { color: var(--lima); } .res.mal { color: var(--rojo); }
+  .ventas .v { display: grid; grid-template-columns: 90px 1fr auto; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--borde); font-size: 14px; }
+  .ventas .v span:first-child { color: var(--tenue); }
+  .ventas .v b { white-space: nowrap; }
+  .barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 34px 0 22px; flex-wrap: wrap; }
+  .barra .h2 { margin: 0; }
+  @media (max-width: 700px) { .nums { grid-template-columns: repeat(2, 1fr); } .ses { grid-template-columns: 1fr; gap: 6px; } .fila-link { flex-direction: column; } .ventas .v { grid-template-columns: 1fr auto; } .ventas .v span:first-child { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<div class="luces"></div>
+<div class="franja"><div class="envoltura"><a class="marca-mini" href="./">Event <b>Sessions.</b></a><span class="etapa-chip"><b>Consola</b><button class="volver" id="salir" type="button" style="margin:0 0 0 14px" hidden>Salir</button></span></div></div>
+
+<main class="envoltura">
+  <form class="login caja" id="login" hidden>
+    <p class="rotulo" style="text-align:center">Solo organización</p>
+    <h2 class="h2">Consola</h2>
+    <div class="campo"><label for="clave">Clave</label><input id="clave" type="password" autocomplete="current-password" required></div>
+    <button class="boton" style="width:100%;margin-top:16px" type="submit">Entrar</button>
+    <div class="error" id="errLogin"></div>
+  </form>
+
+  <div id="panel" hidden>
+    <div class="barra"><h2 class="h2">Links de <em>Meet.</em></h2><button class="boton fantasma" id="refrescar" type="button">↻ Actualizar</button></div>
+    <div class="estado-venta" id="estadoVenta"></div>
+    <p style="color:var(--suave);margin:-6px 0 20px;max-width:720px" id="explica"></p>
+    <div id="sesiones"></div>
+
+    <div class="barra"><h2 class="h2">Los <em>números.</em></h2></div>
+    <div class="nums" id="nums"></div>
+    <p class="rotulo">Últimas inscripciones</p>
+    <div class="ventas" id="ventas"></div>
+  </div>
+</main>
+<footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span></div></footer>
+
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script>
+(function () {
+  var $ = F.$, esc = F.esc, clave = '', datos = null;
+  try { clave = sessionStorage.getItem('es_consola') || ''; } catch (e) { }
+
+  function entrar(op, extra) {
+    return F.post('consola', Object.assign({ clave: clave, op: op || 'ver' }, extra || {}), 90000);
+  }
+  function mostrarLogin(msg) {
+    $('panel').hidden = true; $('login').hidden = false; $('salir').hidden = true;
+    if (msg) { $('errLogin').textContent = msg; $('errLogin').classList.add('ver'); }
+    setTimeout(function () { $('clave').focus(); }, 50);
+  }
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault(); clave = $('clave').value; $('errLogin').classList.remove('ver');
+    var b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Entrando…';
+    entrar().then(function (r) { try { sessionStorage.setItem('es_consola', clave); } catch (x) { } pintar(r); })
+      .catch(function (x) { mostrarLogin(F.msg(x)); }).then(function () { b.disabled = false; b.textContent = 'Entrar'; });
+  });
+  $('salir').addEventListener('click', function () { try { sessionStorage.removeItem('es_consola'); } catch (x) { } clave = ''; $('clave').value = ''; mostrarLogin(); });
+  $('refrescar').addEventListener('click', function () { cargar(); });
+
+  function cargar() {
+    $('refrescar').disabled = true;
+    entrar().then(pintar).catch(function (x) { if (/Clave/.test(x.message)) mostrarLogin(F.msg(x)); else alert(F.msg(x)); })
+      .then(function () { $('refrescar').disabled = false; });
+  }
+
+  function pintar(r) {
+    datos = r;
+    $('login').hidden = true; $('panel').hidden = false; $('salir').hidden = false;
+    $('estadoVenta').innerHTML = '<span class="etapa' + (r.abierta ? ' actual' : '') + '">' + (r.abierta ? '● Venta abierta' : '○ Venta cerrada') + '</span>' +
+      '<span class="etapa">' + esc(r.etapa) + '</span>' + (r.prueba ? '<span class="etapa" style="border-color:#FFE27A;color:#FFE27A">Modo prueba</span>' : '');
+    $('explica').textContent = (r.alCargar ? 'Pegá el link y tocá Guardar: le llega al instante a cada persona inscripta en ese encuentro. ' : 'Pegá el link y tocá Guardar. ') +
+      'Además, el día anterior a las ' + r.horaRec + ' h sale solo un recordatorio individual con el link.';
+    $('sesiones').innerHTML = r.sessions.map(function (s) {
+      var rec = s.rec1 ? '<span class="marca ok">Recordatorio ' + esc(s.rec1.replace(/^✓\s*/, '✓ ')) + '</span>' : (s.pasada ? '' : '<span class="marca">Recordatorio: día anterior ' + r.horaRec + ' h</span>');
+      var env = s.linkEnv ? '<span class="marca ok">Link enviado ' + esc(s.linkEnv.replace(/^✓\s*/, '✓ ')) + '</span>' : (s.meet ? '<span class="marca">Link cargado</span>' : (s.pasada ? '' : '<span class="marca falta">Falta el link</span>'));
+      return '<div class="ses' + (s.pasada ? ' pasada' : '') + '" data-id="' + esc(s.id) + '"><div class="n">' + esc(s.num) + '</div><div>' +
+        '<h3>' + esc(s.nombre) + '</h3><div class="meta">' + esc(s.fecha) + ' · ' + esc(s.hora) + ' h · <b>' + s.insc + '</b> inscripto' + (s.insc === 1 ? '' : 's') + ' de ' + s.cupo + '</div>' +
+        '<div class="fila-link"><input type="url" inputmode="url" placeholder="https://meet.google.com/abc-defg-hij" value="' + esc(s.meet) + '"' + (s.pasada ? ' disabled' : '') + '>' +
+        '<button class="boton" type="button"' + (s.pasada ? ' disabled' : '') + '>' + (s.meet ? 'Guardar' : 'Guardar y enviar') + '</button></div>' +
+        '<div class="marcas">' + env + rec + '</div><div class="res"></div></div></div>';
+    }).join('');
+    var n = r.numeros;
+    $('nums').innerHTML = [['Personas', n.personas], ['Inscripciones', n.inscripciones], ['Recaudado', F.plata(n.recaudado)], ['Para revisar', n.revisar]].map(function (x, i) {
+      return '<div class="num' + (i === 3 && x[1] > 0 ? ' alerta' : '') + '"><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>';
+    }).join('');
+    $('ventas').innerHTML = r.ultimas.length ? r.ultimas.map(function (v) {
+      var d = v.fecha ? new Date(v.fecha) : null;
+      return '<div class="v"><span>' + (d ? d.toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) : '') + '</span>' +
+        '<span><b style="font-weight:700">' + esc(v.nombre) + '</b> · ' + esc(v.detalle) + '</span><b>' + F.plata(v.total) + '</b></div>';
+    }).join('') : '<p style="color:var(--tenue)">Todavía no hay inscripciones.</p>';
+  }
+
+  $('sesiones').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    var card = b.closest('.ses'), id = card.getAttribute('data-id'), input = card.querySelector('input'), res = card.querySelector('.res');
+    var url = input.value.trim(), s = datos.sessions.filter(function (x) { return x.id === id; })[0];
+    res.className = 'res'; res.textContent = '';
+    if (url && !/^https:\/\/meet\.google\.com\/\S+$/.test(url) && !/^https:\/\/[\w.-]*zoom\.us\/\S+$/.test(url)) { res.className = 'res mal'; res.textContent = 'Pegá el link completo de Meet (https://meet.google.com/…).'; return; }
+    if (url === (s.meet || '')) { res.className = 'res'; res.textContent = 'Es el mismo link que ya estaba.'; return; }
+    if (url && datos.alCargar && s.insc > 0 && !confirm('Se lo vamos a mandar por mail a ' + s.insc + ' persona' + (s.insc === 1 ? '' : 's') + (s.meet ? ' (como link nuevo)' : '') + '. ¿Seguimos?')) return;
+    b.disabled = true; input.disabled = true; var txt = b.textContent; b.textContent = 'Enviando…';
+    entrar('link', { id: id, url: url }).then(function (r) { pintar(r); var c = document.querySelector('.ses[data-id="' + id + '"] .res'); if (c) { c.className = 'res ok'; c.textContent = r.msg; } })
+      .catch(function (x) { b.disabled = false; input.disabled = false; b.textContent = txt; res.className = 'res mal'; res.textContent = F.msg(x); });
+  });
+
+  if (clave) cargar(); else mostrarLogin();
+})();
+</script>
+</body>
+</html>
