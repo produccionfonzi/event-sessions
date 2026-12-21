@@ -87,6 +87,7 @@
 <body>
 <div class="luces"></div>
 <div id="avisoPrueba" class="prueba" hidden>MODO PRUEBA · las compras no son reales</div>
+<div id="avisoMotor" class="prueba" style="background:#FF8A7A" hidden>Falta actualizar el código de la planilla (Apps Script) a la versión 1.3.0: algunas pestañas no van a andar hasta entonces.</div>
 <div class="franja"><div class="envoltura"><a class="marca-mini" href="./" target="_blank">Event <b>Sessions.</b></a><span class="etapa-chip"><b>Consola</b><button class="volver" id="salir" type="button" style="margin:0 0 0 14px" hidden>Salir</button></span></div></div>
 
 <main class="envoltura">
@@ -236,7 +237,13 @@
   }
 
   function pintar(r) {
+    var viejo = !r.ajustes;
+    ['facturar', 'inscriptos', 'sesionesFull', 'ajustes', 'medios', 'transferencias', 'ultimas', 'sessions', 'precios'].forEach(function (k) { if (!Array.isArray(r[k])) r[k] = []; });
+    if (!r.mp) r.mp = { conectado: false };
+    if (!r.numeros) r.numeros = {};
+    if (!r.etapas) r.etapas = { nombres: [], actual: 0 };
     D = r;
+    $('avisoMotor').hidden = !viejo; $('estadoMP').hidden = viejo;
     $('login').hidden = true; $('app').hidden = false; $('salir').hidden = false;
     $('avisoPrueba').hidden = !r.prueba;
     var pendFac = r.facturar.filter(function (f) { return !f.facturada; }).length;
