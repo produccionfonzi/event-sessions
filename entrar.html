@@ -70,23 +70,21 @@
     if ($('pasar')) $('pasar').addEventListener('click', pasar);
   }
 
-  // Registra el ingreso sin esperar la respuesta: si la planilla tarda o falla, igual pasa a Meet.
-  function registrar() {
-    try {
-      var url = window.SESSIONS_API, body = JSON.stringify(Object.assign({ a: 'ingreso' }, q));
-      if (!url) return;
-      var ok = false;
-      if (navigator.sendBeacon) ok = navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }));
-      if (!ok) fetch(url, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function () { });
-    } catch (e) { }
-  }
+  // Anota el ingreso y pasa a Meet. Sin cookies (como el resto del sitio) para que no falle con varias cuentas de Google abiertas.
+  // Nunca bloquea: si la planilla tarda más de 2,5 s o falla, pasa a Meet igual.
   var yendo = false;
   function pasar() {
     if (yendo) return; yendo = true;
-    var b = $('pasar'); b.disabled = true; b.textContent = 'Abriendo Meet…';
-    registrar();
-    setTimeout(function () { location.href = meet; }, 250);
-    setTimeout(function () { yendo = false; b.disabled = false; b.innerHTML = 'Pasar a Google Meet <span aria-hidden="true">→</span>'; }, 4000);
+    var b = $('pasar'); b.disabled = true; b.textContent = 'Anotando tu ingreso…';
+    var listo = false;
+    function ir() { if (listo) return; listo = true; b.textContent = 'Abriendo Meet…'; location.href = meet; setTimeout(function () { yendo = false; b.disabled = false; b.innerHTML = 'Pasar a Google Meet <span aria-hidden="true">→</span>'; }, 4000); }
+    try {
+      var url = window.SESSIONS_API;
+      if (!url) return ir();
+      fetch(url, { method: 'POST', body: JSON.stringify(Object.assign({ a: 'ingreso' }, q)), credentials: 'omit', keepalive: true, redirect: 'follow' })
+        .then(function () { ir(); }, function () { ir(); });
+    } catch (e) { ir(); }
+    setTimeout(ir, 2500);
   }
 
   pintar();

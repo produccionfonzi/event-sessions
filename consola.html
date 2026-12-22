@@ -242,6 +242,7 @@
     document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
     document.querySelectorAll('.seccion').forEach(function (x) { x.classList.toggle('on', x.id === 's-' + t); });
     window.scrollTo({ top: 0 });
+    if (t === 'ingresos' && clave) api().then(pintar).catch(function () { });
   });
 
   // Una acción: llama, repinta y muestra el mensaje
