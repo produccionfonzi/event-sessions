@@ -366,3 +366,17 @@ footer .marca-mini { font-size: 26px; }
 .pol-orden { margin: 18px 0 0; padding: 14px 16px; border: 1px solid var(--borde2); border-radius: 14px; color: var(--suave); font-size: 14px; line-height: 1.5; }
 .pol-orden b { color: var(--texto); }
 .pol-orden a { color: var(--lima); font-weight: 700; }
+
+/* Quién da las Sessions */
+.quien { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.quien-foto { position: relative; border-radius: 26px; overflow: hidden; aspect-ratio: 4 / 5; background: #0B0F13; }
+.quien-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.quien-sello { position: absolute; left: 18px; bottom: 18px; z-index: 1; display: flex; align-items: baseline; gap: 6px; background: var(--lima); color: var(--negro); border-radius: 30px; padding: 8px 16px; font-weight: 800; font-size: 14px; }
+.quien-sello b { font-size: 20px; }
+.quien-bio { color: var(--suave); font-size: 18px; line-height: 1.55; margin: 0 0 22px; max-width: 560px; }
+.quien-ig { margin-top: 0; }
+@media (max-width: 760px) {
+  .quien { grid-template-columns: 1fr; gap: 24px; }
+  .quien-foto { aspect-ratio: 1 / 1; max-height: 420px; }
+  .quien-bio { font-size: 16px; }
+}
