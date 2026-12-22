@@ -97,6 +97,11 @@ section { padding: 34px 0; }
 .encuentro .fecha { font-weight: 700; font-size: 20px; text-align: right; white-space: nowrap; }
 .encuentro .fecha small { display: block; font-weight: 500; font-size: 13px; color: var(--tenue); }
 .encuentro.pasada { opacity: .45; }
+.para { margin: 22px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.para div { display: flex; gap: 14px; align-items: flex-start; background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px; }
+.para p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--suave); }
+.para b { color: var(--texto); }
+.para .tilde { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--lima); color: var(--negro); display: grid; place-items: center; font-weight: 900; font-size: 15px; }
 .incluye { margin: 24px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .incluye div { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px 18px; font-size: 15px; display: flex; gap: 12px; }
 .incluye div::before { content: '✦'; color: var(--lima); }
@@ -258,7 +263,8 @@ footer .marca-mini { font-size: 26px; }
 @media (max-width: 760px) {
   .hero { padding-top: 30px; }
   .hero .envoltura { grid-template-columns: 1fr; gap: 26px; }
-  .incluye { grid-template-columns: 1fr; }
+  .incluye, .para { grid-template-columns: 1fr; }
+  .para div { padding: 16px; }
   .pase { grid-template-columns: 1fr; padding: 24px; }
   .pase .lado { text-align: left; }
   .pase .contador, .pase .agregar, .pase .estado { max-width: none; margin-left: 0; }
