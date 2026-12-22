@@ -11,7 +11,7 @@
  * NUNCA "Nueva implementación" (cambiaría la URL del API).
  */
 
-const VERSION = '1.6.1';
+const VERSION = '1.7.0';
 const TZ = 'America/Argentina/Buenos_Aires';
 const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar', ING: 'Ingresos', ARR: 'Arrepentimientos' };
 const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'ARR', 'ING', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
@@ -61,7 +61,8 @@ const AJ = [
   ['TRANSF_CBU', 'Transferencia: CBU / CVU', ''],
   ['TRANSF_TITULAR', 'Transferencia: titular de la cuenta', 'Adriana Fonzi'],
   ['TRANSF_BANCO', 'Transferencia: banco o billetera', ''],
-  ['TRANSF_COMPROBANTE', 'Transferencia: a dónde mandan el comprobante (WhatsApp con 549 o mail)', '']
+  ['TRANSF_COMPROBANTE', 'Transferencia: WhatsApp para comprobantes (solo números, con 549)', ''],
+  ['TRANSF_COMP_MAIL', 'Transferencia: mail para comprobantes', '']
 ];
 const AJ_FILA = {}; AJ.forEach((a, i) => AJ_FILA[a[0]] = F0 + i);
 
@@ -226,6 +227,9 @@ function crearAjustes_(ss) {
     if (d && !(r.getValue() instanceof Date)) r.setValue(new Date(d + 'T12:00:00-03:00'));
     r.setNumberFormat('dd/mm/yyyy');
   });
+  // El campo de comprobante tenía WhatsApp o mail: si era un mail, pasa a su propio campo
+  try { const cv = String(sh.getRange(AJ_FILA.TRANSF_COMPROBANTE, 3).getValue() || '').trim(), cm = sh.getRange(AJ_FILA.TRANSF_COMP_MAIL, 3);
+    if (/@/.test(cv)) { if (!String(cm.getValue() || '').trim()) cm.setValue(cv); sh.getRange(AJ_FILA.TRANSF_COMPROBANTE, 3).setValue(''); } } catch (e) { }
   proteger_(sh.getRange(F0, 1, AJ.length, 2), 'Claves de Ajustes');
 }
 
@@ -924,11 +928,31 @@ function listaTransf_(o, d) {
   if (m) return Number(m[1].replace(/\./g, ''));
   return d > 0 && d < 100 ? Math.round(o.total / (1 - d / 100)) : o.total;
 }
+/** A dónde mandan el comprobante: WhatsApp y/o mail, lo que esté cargado. Sin ninguno, el WhatsApp de consultas o el mail de respuestas. */
+function destComprobante_(aj) {
+  const viejo = String(aj.TRANSF_COMPROBANTE || '').trim();
+  let wa = /@/.test(viejo) ? '' : soloDig_(viejo), mail = String(aj.TRANSF_COMP_MAIL || '').trim();
+  if (!mail && /@/.test(viejo)) mail = viejo;
+  if (mail && !mailOk_(mail)) mail = '';
+  if (!wa && !mail) { wa = soloDig_(aj.WHATSAPP); if (!wa && mailOk_(aj.RESPONDER_A)) mail = aj.RESPONDER_A; }
+  return { wa: wa, mail: mail };
+}
 function datosTransf_(aj, o) {
-  const dest = String(aj.TRANSF_COMPROBANTE || '').trim(), wa = /@/.test(dest) ? '' : soloDig_(dest) || soloDig_(aj.WHATSAPP);
+  const dc = destComprobante_(aj);
   return { alias: String(aj.TRANSF_ALIAS || '').trim(), cbu: soloDig_(aj.TRANSF_CBU), titular: String(aj.TRANSF_TITULAR || '').trim(), banco: String(aj.TRANSF_BANCO || '').trim(),
-    total: o.total, desc: transfDesc_(aj), lista: listaTransf_(o, transfDesc_(aj)), whatsapp: wa, mail: /@/.test(dest) ? dest : (mailOk_(aj.RESPONDER_A) ? aj.RESPONDER_A : ''),
-    mensaje: 'Hola! Te mando el comprobante de mi transferencia para Event Sessions. Orden ' + o.id + ' · ' + o.nombre + ' · ' + plata_(o.total) };
+    total: o.total, desc: transfDesc_(aj), lista: listaTransf_(o, transfDesc_(aj)), whatsapp: dc.wa, mail: dc.mail,
+    asunto: 'Comprobante de transferencia · Orden ' + o.id,
+    mensaje: 'Hola! Te mando el comprobante de mi transferencia para Event Sessions. Orden ' + o.id + ' · ' + o.nombre + ' · ' + plata_(o.total) + '. (Adjunto la captura)' };
+}
+/** Botones para mandar el comprobante, con el texto ya escrito. El link no puede adjuntar la captura: se aclara. */
+function envioComprobante_(d) {
+  const b = (txt, url, prim) => '<a href="' + esc_(url) + '" style="display:inline-block;margin:6px 8px 6px 0;padding:12px 18px;border-radius:30px;font-weight:bold;text-decoration:none;' + (prim ? 'background:#D4F53C;color:#0B0F13' : 'border:1px solid #0B0F13;color:#0B0F13') + '">' + txt + '</a>';
+  if (!d.whatsapp && !d.mail) return '<p>Respondé este mail con la captura del comprobante.</p>';
+  return '<p style="margin:16px 0 4px"><b>Mandanos el comprobante</b></p>' +
+    (d.whatsapp ? b('Mandar por WhatsApp', 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(d.mensaje), true) : '') +
+    (d.mail ? b('Mandar por mail', 'mailto:' + d.mail + '?subject=' + encodeURIComponent(d.asunto) + '&body=' + encodeURIComponent(d.mensaje), !d.whatsapp) : '') +
+    '<p style="margin:6px 0 0;font-size:13px;color:#5D6673">El mensaje ya va escrito con tu número de orden. <b>Adjuntá la captura del comprobante</b> antes de enviarlo.' +
+    (d.whatsapp ? '<br>WhatsApp: +' + esc_(d.whatsapp) : '') + (d.mail ? '<br>Mail: ' + esc_(d.mail) : '') + (d.mail ? '<br>También podés responder este mail con la captura.' : '') + '</p>';
 }
 function cajaTransf_(d) {
   const fila = (k, v) => v ? '<tr><td style="padding:6px 0;color:#5D6673;font-size:13px;width:90px">' + k + '</td><td style="padding:6px 0;font-weight:bold;font-size:15px">' + esc_(v) + '</td></tr>' : '';
@@ -937,7 +961,7 @@ function cajaTransf_(d) {
 }
 function mailTransferencia_(id) {
   const o = buscarOrden_(id), aj = ajustes_(), d = datosTransf_(aj, o);
-  const envio = d.whatsapp ? boton_('Mandar el comprobante por WhatsApp', 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(d.mensaje)) : (d.mail ? '<p>Mandá el comprobante a <b>' + esc_(d.mail) + '</b> o respondé este mail con la captura.</p>' : '<p>Respondé este mail con la captura del comprobante.</p>');
+  const envio = envioComprobante_(d);
   const c = '<p style="margin:0 0 6px;font-size:20px"><b>¡Tu lugar está reservado, ' + esc_(String(o.nombre).split(' ')[0]) + '!</b></p>' +
     '<p style="margin:0">Para terminar la inscripción, transferí <b>' + plata_(o.total) + '</b> a esta cuenta. ' + (d.lista > d.total ? 'Ya tiene aplicado el ' + d.desc + '% off por transferencia: ahorrás <b>' + plata_(d.lista - d.total) + '</b>.' : '') + '</p>' + cajaTransf_(d) +
     '<p style="margin:0">Después mandanos el comprobante. Cuando lo validemos te llega la confirmación con tus encuentros y los links de Meet.</p>' + envio + politicaMail_(aj) +
@@ -1441,7 +1465,7 @@ function guardarPrecios_(p) {
 
 const CONSOLA_AJ = ['EVENTO', 'POR', 'BAJADA', 'HORARIO', 'MODALIDAD', 'INCLUYE', 'ETAPA1_NOMBRE', 'ETAPA2_NOMBRE', 'ETAPA3_NOMBRE', 'PRUEBA', 'MAX_COMPRA', 'RESERVA_MIN', 'PIDE_FACTURA',
   'SITIO', 'REMITENTE', 'RESPONDER_A', 'AVISO_VENTAS', 'WHATSAPP', 'INSTAGRAM', 'LINK_AL_CARGAR', 'RECORD_1', 'RECORD_HORA', 'RECORD_2', 'CONDICIONES', 'MP_DESCRIPTOR',
-  'TRANSF_ON', 'TRANSF_ALIAS', 'TRANSF_CBU', 'TRANSF_TITULAR', 'TRANSF_BANCO', 'TRANSF_COMPROBANTE'];
+  'TRANSF_ON', 'TRANSF_ALIAS', 'TRANSF_CBU', 'TRANSF_TITULAR', 'TRANSF_BANCO', 'TRANSF_COMPROBANTE', 'TRANSF_COMP_MAIL'];
 function guardarAjustes_(v) {
   const tipo = {}; AJ.forEach(a => tipo[a[0]] = typeof a[2]);
   Object.keys(v).forEach(k => {
@@ -1455,6 +1479,8 @@ function guardarAjustes_(v) {
     if (k === 'AVISO_VENTAS' && x && String(x).split(/[,;\s]+/).filter(Boolean).some(m => !mailOk_(m))) throw new Error('Revisá los mails de avisos (separalos con coma).');
     if (k === 'RECORD_HORA' && (x > 23)) throw new Error('La hora del recordatorio va de 0 a 23.');
     if (k === 'TRANSF_CBU' && x && soloDig_(x).length !== 22) throw new Error('El CBU/CVU tiene 22 números.');
+    if (k === 'TRANSF_COMPROBANTE' && x) { if (/@/.test(x)) throw new Error('En WhatsApp para comprobantes va un número; el mail va en su propio campo.'); if (soloDig_(x).length < 10) throw new Error('Revisá el WhatsApp para comprobantes (solo números, con 549).'); x = soloDig_(x); }
+    if (k === 'TRANSF_COMP_MAIL' && x && !mailOk_(x)) throw new Error('Revisá el mail para comprobantes.');
     ajuste_(k, x);
   });
   SpreadsheetApp.flush();

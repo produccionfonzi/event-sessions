@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261222j">
+<link rel="stylesheet" href="estilos.css?v=20261222m">
 </head>
 <body>
 <div class="luces"></div>
@@ -23,8 +23,8 @@
 
 <footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span><span id="contacto"></span></div></footer>
 
-<script src="config.js?v=20261222j"></script>
-<script src="comun.js?v=20261222j"></script>
+<script src="config.js?v=20261222m"></script>
+<script src="comun.js?v=20261222m"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, o = F.param('o'), k = F.param('k'), pago = F.param('payment_id') || F.param('collection_id'), intentos = 0;
@@ -56,15 +56,21 @@
     }
     if (r.estado === 'A validar' && r.transferencia) {
       var t = r.transferencia, dato = function (k, v) { return v ? '<div class="d"><div><small>' + k + '</small><b>' + esc(v) + '</b></div><button class="copiar" type="button" data-c="' + esc(v) + '">Copiar</button></div>' : ''; };
-      var envio = t.whatsapp ? '<a class="cta-hero" target="_blank" rel="noopener" href="https://wa.me/' + esc(t.whatsapp) + '?text=' + encodeURIComponent(t.mensaje) + '">Mandar el comprobante por WhatsApp</a>'
-        : (t.mail ? '<p style="color:var(--suave)">Mandá el comprobante a <b style="color:var(--texto)">' + esc(t.mail) + '</b> (o respondé el mail que te mandamos).</p>' : '<p style="color:var(--suave)">Respondé el mail que te mandamos con el comprobante.</p>');
+      var telFmt = function (n) { n = String(n); if (!/^549\d{10}$/.test(n)) return '+' + n; var r = n.slice(3); return '+54 9 ' + r.slice(0, -8) + ' ' + r.slice(-8, -4) + '-' + r.slice(-4); };
+      var contacto = function (k, ver, c, nw) { return '<div class="d chico"><div><small>' + k + '</small><b' + (nw ? ' class="nw"' : '') + '>' + esc(ver) + '</b></div><button class="copiar" type="button" data-c="' + esc(c) + '">Copiar</button></div>'; };
+      var envio = (t.whatsapp || t.mail) ? '<div class="comp"><p class="rotulo">Mandanos el comprobante</p><div class="comp-btns">' +
+          (t.whatsapp ? '<a class="cta-hero" target="_blank" rel="noopener" href="https://wa.me/' + esc(t.whatsapp) + '?text=' + encodeURIComponent(t.mensaje) + '">Mandar por WhatsApp</a>' : '') +
+          (t.mail ? '<a class="' + (t.whatsapp ? 'cta-sec' : 'cta-hero') + '" href="mailto:' + esc(t.mail) + '?subject=' + encodeURIComponent(t.asunto || ('Comprobante de transferencia · Orden ' + r.orden)) + '&body=' + encodeURIComponent(t.mensaje) + '">Mandar por mail</a>' : '') +
+          '</div><p class="comp-nota">El mensaje ya va escrito con tu número de orden. <b>Adjuntá la captura del comprobante</b> antes de enviarlo.</p><div class="datos-tr">' +
+          (t.whatsapp ? contacto('WhatsApp', telFmt(t.whatsapp), '+' + t.whatsapp, 1) : '') + (t.mail ? contacto('Mail', t.mail, t.mail) : '') + '</div></div>'
+        : '<p style="color:var(--suave)">Respondé el mail que te mandamos con el comprobante.</p>';
       $('contenido').innerHTML = cabeza(F.ico('espera'), 'espera', 'Tu lugar está<br>reservado', 'Falta un paso, ' + nom + ': transferí y mandanos el comprobante. Cuando lo validemos te llega la confirmación con los links de Meet.') +
         '<div class="angosto">' + (t.lista > t.total ? '<div class="dto-tr"><div><span>Precio de lista</span><s>' + F.plata(t.lista) + '</s></div><div class="ok"><span>' + t.desc + '% off por transferencia</span><b>−' + F.plata(t.lista - t.total) + '</b></div><div class="fin"><span>Total a transferir</span><b>' + F.plata(t.total) + '</b></div><p>Ya tiene el descuento aplicado: ahorrás ' + F.plata(t.lista - t.total) + '.</p></div>' : '') + '<p class="rotulo">Datos para transferir</p><div class="datos-tr">' + dato(t.lista > t.total ? 'Total a transferir' : 'Total (' + t.desc + '% off incluido)', F.plata(t.total)) + dato('Alias', t.alias) + dato('CBU / CVU', t.cbu) +
         (t.titular ? '<div class="d"><div><small>Titular</small><b>' + esc(t.titular) + '</b></div></div>' : '') + (t.banco ? '<div class="d"><div><small>Banco</small><b>' + esc(t.banco) + '</b></div></div>' : '') + '</div>' +
-        '<div style="text-align:center;margin-top:24px">' + envio + '</div>' +
+        envio +
         '<p style="color:var(--tenue);font-size:13px;margin-top:22px;text-align:center">Orden ' + esc(r.orden) + ' · ' + esc(r.detalle) + '<br>También te mandamos estos datos por mail.</p>' + politica(r.orden) + '</div>';
       $('contenido').querySelectorAll('.copiar').forEach(function (b) { b.addEventListener('click', function () {
-        var v = b.getAttribute('data-c').replace(/^\$/, '').replace(/\./g, ''); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = '¡Copiado!'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1800); }).catch(function () { prompt('Copialo de acá:', v); });
+        var v = b.getAttribute('data-c'); if (/^\$/.test(v)) v = v.replace(/^\$/, '').replace(/\./g, ''); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = '¡Copiado!'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1800); }).catch(function () { prompt('Copialo de acá:', v); });
       }); });
       return;
     }

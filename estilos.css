@@ -380,3 +380,16 @@ footer .marca-mini { font-size: 26px; }
   .quien-foto { aspect-ratio: 1 / 1; max-height: 420px; }
   .quien-bio { font-size: 16px; }
 }
+
+/* Mandar el comprobante (orden por transferencia) */
+.comp { margin-top: 26px; }
+.comp-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.comp-btns .cta-hero, .comp-btns .cta-sec { margin-top: 0; flex: 1 1 200px; justify-content: center; }
+.cta-sec { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--borde2); color: var(--texto); text-decoration: none; font-weight: 800; padding: 15px 28px; border-radius: 40px; font-size: 16px; transition: border-color .15s; }
+.cta-sec:hover { border-color: var(--lima); }
+.comp-nota { color: var(--suave); font-size: 14px; line-height: 1.5; margin: 12px 0 14px; }
+.comp-nota b { color: var(--texto); }
+@media (max-width: 520px) { .comp-btns { flex-direction: column; } .comp-btns .cta-hero, .comp-btns .cta-sec { flex: none; width: 100%; } }
+.datos-tr .d.chico b { font-size: 17px; overflow-wrap: anywhere; }
+.datos-tr .d.chico b.nw { white-space: nowrap; }
+@media (max-width: 360px) { .datos-tr .d.chico b { font-size: 15px; } .datos-tr .d.chico .copiar { padding-left: 12px; padding-right: 12px; } }
