@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=2">
+<link rel="stylesheet" href="estilos.css?v=3">
 </head>
 <body>
 <div class="luces"></div>
@@ -23,8 +23,8 @@
 
 <footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span><span id="contacto"></span></div></footer>
 
-<script src="config.js?v=2"></script>
-<script src="comun.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="comun.js?v=3"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, o = F.param('o'), k = F.param('k'), pago = F.param('payment_id') || F.param('collection_id'), intentos = 0;
@@ -42,7 +42,7 @@
       r.inscriptos.forEach(function (p) { p.sessions.forEach(function (s) { var key = s.num; (vistos[key] = vistos[key] || { s: s, quienes: [] }).quienes.push(p.nombre); }); });
       Object.keys(vistos).map(function (x) { return vistos[x]; }).sort(function (a, b) { return (a.s.inicio || 0) - (b.s.inicio || 0); }).forEach(function (v) {
         var s = v.s, cal = s.inicio ? F.agendar(s.num + ' ' + s.nombre + ' · Event Sessions', s.inicio, 3, 'Encuentro online y en vivo. El link de Google Meet te llega por mail el día anterior.') : '';
-        filas.push('<div class="encuentro"><div class="num">' + esc(s.num) + '</div><div><h3>' + esc(s.nombre) + '</h3><p>' + esc(F.cap(s.fecha)) + ' · ' + esc(s.hora) + ' h' +
+        filas.push('<div class="encuentro"><div class="num">' + esc(s.num) + '</div><div><h3>' + esc(s.nombre) + '</h3><p>' + esc(F.cap(s.fecha)) + ' · <span style="white-space:nowrap">' + esc(s.hora) + ' h</span>' +
           (r.inscriptos.length > 1 ? '<br><span style="font-size:13px">' + v.quienes.map(esc).join(', ') + '</span>' : '') + '</p></div>' +
           (cal ? '<a href="' + esc(cal) + '" target="_blank" rel="noopener">+ Agendar</a>' : '<span></span>') + '</div>');
       });

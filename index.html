@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=2">
+<link rel="stylesheet" href="estilos.css?v=3">
 </head>
 <body>
 <div class="luces"></div>
@@ -32,7 +32,7 @@
       <h1 class="titulo"><span>EVENT</span><span class="l2">SESSIONS<i>.</i></span></h1>
       <p class="por">POR <span id="por">ADRIANA FONZI</span></p>
       <p class="bajada" id="bajada">Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.</p>
-      <div class="pills"><span class="pill lima">Desde febrero</span><span class="pill" id="horarioPill">Martes 18 a 21 h</span></div>
+      <div class="pills"><span class="pill lima">Desde febrero</span><span class="pill" id="horarioPill">Martes 18 a 21 h</span><span class="pill rojo"><span class="latido"></span>Cupos limitados</span></div>
       <a class="cta-hero" href="#tienda">Quiero mi lugar <span aria-hidden="true">→</span></a>
     </div>
     <aside class="hero-card" id="heroCard" hidden></aside>
@@ -53,6 +53,7 @@
     <div id="vitrina">
       <p class="rotulo">Inscripción</p>
       <h2 class="h2">Elegí <em>tu lugar.</em></h2>
+      <p class="cupos-aviso"><span class="latido"></span>Cupos limitados por encuentro</p>
       <div class="etapas" id="etapas"></div>
       <p class="cuenta" id="cuenta"></p>
       <div id="productos"><div class="cargando"><div class="spinner"></div>Cargando lugares disponibles…</div></div>
@@ -138,8 +139,8 @@
   <button class="boton" id="continuar" type="button">Continuar →</button>
 </div>
 
-<script src="config.js?v=2"></script>
-<script src="comun.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="comun.js?v=3"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, ev = null, cant = {}, enviando = false;

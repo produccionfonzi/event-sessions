@@ -71,6 +71,11 @@ button { font-family: inherit; }
 .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .pill { border: 1.5px solid var(--texto); border-radius: 40px; padding: 8px 18px; font-weight: 800; font-size: 14px; letter-spacing: .4px; text-transform: uppercase; }
 .pill.lima { background: var(--lima); border-color: var(--lima); color: var(--negro); }
+.pill.rojo { border-color: var(--rojo); color: var(--rojo); background: rgba(255,122,107,.1); display: inline-flex; align-items: center; gap: 8px; }
+.latido { width: 8px; height: 8px; border-radius: 50%; background: var(--rojo); box-shadow: 0 0 0 0 rgba(255,122,107,.6); animation: latido 1.6s infinite; flex: none; }
+@keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(255,122,107,.6); } 70% { box-shadow: 0 0 0 9px rgba(255,122,107,0); } 100% { box-shadow: 0 0 0 0 rgba(255,122,107,0); } }
+@media (prefers-reduced-motion: reduce) { .latido { animation: none; } }
+.cupos-aviso { display: inline-flex; align-items: center; gap: 8px; color: var(--rojo); font-weight: 800; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; border: 1.5px solid var(--rojo); background: rgba(255,122,107,.1); border-radius: 40px; padding: 7px 15px; margin: 4px 0 18px; }
 .cta-hero { display: inline-flex; align-items: center; gap: 10px; margin-top: 30px; background: var(--lima); color: var(--negro); text-decoration: none; font-weight: 800; padding: 15px 28px; border-radius: 40px; font-size: 16px; transition: transform .15s, background .15s; }
 .cta-hero:hover { background: var(--lima2); transform: translateY(-1px); }
 
@@ -153,6 +158,7 @@ section { padding: 34px 0; }
 
 /* Formulario */
 .checkout { display: none; }
+#tienda, #programa { scroll-margin-top: 64px; }
 .checkout.ver { display: block; }
 .form { display: grid; grid-template-columns: 1.3fr .9fr; gap: 22px; align-items: start; }
 .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 20px; padding: 24px; }
@@ -252,6 +258,8 @@ footer .marca-mini { font-size: 26px; }
   .encuentro .fecha small { display: inline; margin-left: 6px; }
   .encuentro h3 { font-size: 17px; }
   .etapa-chip .largo { display: none; }
+  .mis .encuentro { grid-template-columns: 48px 1fr; }
+  .mis .encuentro > a { grid-column: 2; justify-self: start; margin-top: -4px; }
 }
 @media (max-width: 520px) {
   .envoltura { padding: 0 16px; }
@@ -261,5 +269,11 @@ footer .marca-mini { font-size: 26px; }
   .carrito .tot { font-size: 19px; }
   .boton { padding: 14px 20px; }
   .caja { padding: 18px; }
+  .medio { grid-template-columns: 20px 1fr; }
+  .medio em { grid-column: 2; font-size: 17px; }
+  .hero-card .rotulo, .rotulo { letter-spacing: 2px; }
+  .cupos-aviso { letter-spacing: 1px; font-size: 12px; }
+  .pills { gap: 8px; }
+  .pill { padding: 7px 14px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
