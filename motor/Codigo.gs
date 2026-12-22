@@ -30,7 +30,7 @@ const AJ = [
   ['BAJADA', 'Bajada', 'Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.'],
   ['HORARIO', 'Día y horario (como se muestra)', 'Martes de 18 a 21 h'],
   ['MODALIDAD', 'Modalidad', 'Online y en vivo por Google Meet'],
-  ['INCLUYE', 'Qué incluye (separado por ·)', 'Encuentro en vivo de 3 horas con Adri · Material de trabajo: modelos de planillas, plantillas y checklists · Espacio para tus preguntas'],
+  ['INCLUYE', 'Qué incluye (separado por ·)', 'Cada encuentro: 3 horas en vivo con Adriana · Material de trabajo: modelos de planillas, plantillas y checklists · Espacio para tus preguntas'],
   ['ETAPA1_NOMBRE', 'Etapa 1: nombre', 'Preventa'],
   ['ETAPA1_HASTA', 'Etapa 1: hasta el día (incluido)', '2027-01-10'],
   ['ETAPA2_NOMBRE', 'Etapa 2: nombre', 'Segunda etapa'],
