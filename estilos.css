@@ -68,10 +68,9 @@ button { font-family: inherit; }
 @keyframes parpadeo { 50% { opacity: .25; } }
 .titulo .l2 { color: var(--lima); }
 .titulo .l2 i { color: var(--texto); font-style: normal; }
-.por { display: flex; align-items: baseline; gap: 12px; margin: 20px 0 0; }
-.por-de { font-size: 13px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--suave); }
-#por { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(32px, 4vw, 48px); line-height: 1; letter-spacing: -.5px; color: var(--texto); white-space: nowrap; }
-.por::before { content: ''; width: 40px; height: 2px; background: var(--lima); align-self: center; }
+.por { display: flex; align-items: baseline; gap: .28em; margin: 18px 0 0; font-family: var(--serif); font-style: italic; font-weight: 400; line-height: 1; font-size: clamp(32px, 4vw, 48px); letter-spacing: -.3px; }
+.por-de { font-size: .62em; color: var(--suave); letter-spacing: 0; }
+#por { color: var(--texto); white-space: nowrap; }
 .bajada { font-size: clamp(19px, 2.3vw, 24px); font-weight: 600; line-height: 1.35; margin: 22px 0 0; max-width: 560px; }
 .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .pill { border: 1.5px solid var(--texto); border-radius: 40px; padding: 8px 18px; font-weight: 800; font-size: 14px; letter-spacing: .4px; text-transform: uppercase; }
