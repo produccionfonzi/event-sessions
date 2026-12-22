@@ -66,6 +66,8 @@
   .ing-ok { color: var(--lima); font-weight: 700; } .ing-no { color: var(--tenue); }
   .lista .it.entro { background: linear-gradient(90deg, rgba(212,245,60,.06), transparent 60%); }
   .wa { color: var(--lima); font-weight: 700; text-decoration: none; }
+  .wa-modo { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--suave); margin: 0 0 10px; flex-wrap: wrap; }
+  .wa-modo select { width: auto; padding: 8px 12px; font-size: 14px; }
   .lista .it.anul { opacity: .45; } .lista .it.anul b { text-decoration: line-through; }
   .lista .acc { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .link-btn { background: none; border: 1px solid var(--borde2); color: var(--texto); border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
@@ -145,6 +147,7 @@
       <div class="barra"><h2 class="h2">Los <em>ingresos.</em></h2><button class="boton fantasma chico" data-refrescar type="button">↻ Actualizar</button></div>
       <p class="sub">Cada persona entra con su botón personal del mail: acá ves quién tocó para pasar a Meet y a qué hora. Si en la sala de espera aparece un nombre raro, fijate quién acaba de entrar. Se actualiza solo cada 30 segundos.</p>
       <div class="filtros"><input class="busca" id="buscaIng" placeholder="Buscar por nombre…"><select class="in" id="sesIng"></select></div>
+      <label class="wa-modo">Abrir WhatsApp en <select class="in" id="waModo"><option value="auto">Lo que elija el dispositivo</option><option value="app">La aplicación</option><option value="web">WhatsApp Web</option></select></label>
       <div class="cuentas-ing" id="cuentaIng"></div>
       <div class="lista" id="listaIng"></div>
     </section>
@@ -279,7 +282,7 @@
       return '<div class="num' + (i === 3 && x[1] > 0 ? ' alerta' : '') + '"><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('');
     $('bloqueTr').hidden = !r.transferencias.length;
     $('transf').innerHTML = r.transferencias.map(function (t) {
-      return '<div class="tr" data-id="' + esc(t.id) + '"><div class="q"><b>' + esc(t.nombre) + '</b> · ' + esc(t.detalle) + '<br>' + esc(t.mail) + (t.tel ? ' · ' + esc(t.tel) : '') + ' · reservó el ' + fecha(t.creada) + ' · ' + esc(t.id) +
+      return '<div class="tr" data-id="' + esc(t.id) + '"><div class="q"><b>' + esc(t.nombre) + '</b> · ' + esc(t.detalle) + '<br>' + esc(t.mail) + (t.tel ? ' · ' + waA(t.tel) : '') + ' · reservó el ' + fecha(t.creada) + ' · ' + esc(t.id) +
         '</div><div class="acc"><span class="tot">' + F.plata(t.total) + '</span><button class="boton chico" data-op="validar" type="button">Validar</button><button class="boton fantasma chico" data-op="rechazar" type="button">Rechazar</button></div></div>';
     }).join('');
     $('ventas').innerHTML = r.ultimas.length ? r.ultimas.map(function (v) {
@@ -372,7 +375,7 @@
     $('cuentaIns').textContent = l.length + ' inscripcion' + (l.length === 1 ? '' : 'es');
     $('listaIns').innerHTML = l.length ? l.slice(0, 300).map(function (x) {
       return '<div class="it' + (x.estado === 'Anulada' ? ' anul' : '') + '" data-cod="' + esc(x.cod) + '" data-orden="' + esc(x.orden) + '"><div class="q"><b>' + esc(x.nombre) + '</b> · ' + esc(x.tipo) + (x.estado === 'Anulada' ? ' · DADO DE BAJA' : '') +
-        '<br>' + esc(x.mail) + (x.tel ? ' · ' + esc(x.tel) : '') + ' · ' + F.plata(x.precio) + ' · ' + esc(x.orden) + '</div>' +
+        '<br>' + esc(x.mail) + (x.tel ? ' · ' + waA(x.tel) : '') + ' · ' + F.plata(x.precio) + ' · ' + esc(x.orden) + '</div>' +
         (x.estado === 'Anulada' ? '' : '<div class="acc"><button class="link-btn" data-op="reenviar" type="button">Reenviar mail</button><button class="link-btn peligro" data-op="anular" type="button">Dar de baja</button></div>') + '</div>';
     }).join('') : '<p class="vacio">No hay inscripciones con ese filtro.</p>';
   }
@@ -404,7 +407,16 @@
     filtrarIng();
   }
   function hora(ms) { return new Date(ms).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }); }
-  function waLink(tel) { var t = String(tel || '').replace(/\D/g, ''); if (!t) return ''; if (t.length <= 10) t = '549' + t.replace(/^0/, ''); return 'https://wa.me/' + t; }
+  // WhatsApp: cada compu o celular elige si abre la aplicación o WhatsApp Web (se guarda en este navegador).
+  function waModo() { try { return localStorage.getItem('es_wa') || 'auto'; } catch (e) { return 'auto'; } }
+  function waLink(tel) {
+    var t = String(tel || '').replace(/\D/g, ''); if (!t) return ''; if (t.length <= 10) t = '549' + t.replace(/^0/, '');
+    var m = waModo();
+    return m === 'app' ? 'whatsapp://send?phone=' + t : m === 'web' ? 'https://web.whatsapp.com/send?phone=' + t : 'https://wa.me/' + t;
+  }
+  function waA(tel, txt) { var u = waLink(tel); return u ? '<a class="wa" href="' + esc(u) + '" target="' + (waModo() === 'app' ? '_self' : '_blank') + '" rel="noopener">' + esc(txt || tel) + '</a>' : esc(tel || ''); }
+  $('waModo').value = waModo();
+  $('waModo').addEventListener('change', function () { try { localStorage.setItem('es_wa', this.value); } catch (e) { } if (D) { filtrarIng(); filtrar(); pintarInicio(D); } });
   function filtrarIng() {
     var sid = $('sesIng').value, q = $('buscaIng').value.trim().toLowerCase();
     var por = {}; D.ingresos.filter(function (g) { return g.s === sid; }).forEach(function (g) { (por[g.cod] = por[g.cod] || []).push(g); });
@@ -420,7 +432,7 @@
       var g = por[x.cod] || [], ult = g.length ? Math.max.apply(null, g.map(function (y) { return y.t; })) : 0, wa = waLink(x.tel), man = g.some(function (y) { return y.origen === 'Manual'; });
       var estado = g.length ? '<span class="ing-ok">✓ ' + (man && g.length === 1 ? 'Presente (a mano)' : 'Entró ' + hora(ult)) + (g.length > 1 ? ' · ' + g.length + ' veces' : '') + '</span>' : '<span class="ing-no">Todavía no entró</span>';
       return '<div class="it' + (g.length ? ' entro' : '') + '" data-cod="' + esc(x.cod) + '"><div class="q"><b>' + esc(x.nombre) + '</b><br>' + estado +
-        (wa ? ' · <a class="wa" href="' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>' +
+        (wa ? ' · ' + waA(x.tel, 'WhatsApp') : '') + '</div>' +
         '<div class="acc">' + (g.length ? '' : '<button class="link-btn" data-op="presente" type="button">Marcar presente</button>') + '</div></div>';
     }).join('') : '<p class="vacio">' + (ins.length ? 'Nadie con ese nombre.' : 'No hay inscriptos en esta Session.') + '</p>';
   }
