@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=3">
+<link rel="stylesheet" href="estilos.css?v=20261222b">
 <style>
   .login { max-width: 420px; margin: 12vh auto 0; }
   .login .h2 { text-align: center; }
@@ -23,7 +23,8 @@
   .barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 26px 0 18px; flex-wrap: wrap; }
   .barra .h2 { margin: 0; }
   .sub { color: var(--suave); margin: -6px 0 18px; max-width: 760px; }
-  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+  .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .nums .num { min-width: 0; } .nums .num b { overflow-wrap: anywhere; }
   .num { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 16px 18px; }
   .num small { display: block; font-size: 12px; letter-spacing: 1.5px; font-weight: 800; color: var(--tenue); text-transform: uppercase; }
   .num b { font-size: 28px; letter-spacing: -.5px; }
@@ -85,7 +86,7 @@
   .guardar-fijo .res { margin: 0; flex: 1; }
   .vacio { color: var(--tenue); padding: 14px 0; }
   @media (max-width: 760px) {
-    .nums { grid-template-columns: repeat(2, 1fr); } .ses { grid-template-columns: 1fr; gap: 6px; } .fila-link { flex-direction: column; }
+    .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ses { grid-template-columns: 1fr; gap: 6px; } .fila-link { flex-direction: column; }
     .mini { grid-template-columns: 1fr 1fr; } .mini .ancho { grid-column: 1 / -1; } .tr { grid-template-columns: 1fr; } .fechas, .alta, .grid-aj { grid-template-columns: 1fr; }
     .lista .it { grid-template-columns: 1fr; } .lista .acc { justify-content: flex-start; }
   }
@@ -199,8 +200,8 @@
 </main>
 <footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span></div></footer>
 
-<script src="config.js?v=3"></script>
-<script src="comun.js?v=3"></script>
+<script src="config.js?v=20261222b"></script>
+<script src="comun.js?v=20261222b"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, clave = '', D = null;

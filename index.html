@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Event Sessions · por Adriana Fonzi</title>
-<meta name="description" content="4 encuentros online y en vivo para organizadores de eventos: honorarios, running y timing, técnica y equipo operativo. Martes de 18 a 21 h.">
+<meta name="description" content="4 encuentros online y en vivo para productores y organizadores de eventos: honorarios, running y timing, técnica y equipo operativo. Martes de 18 a 21 h.">
 <meta property="og:title" content="Event Sessions · por Adriana Fonzi">
-<meta property="og:description" content="Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.">
+<meta property="og:description" content="Para productores y organizadores de eventos. 4 encuentros online y en vivo con Adriana Fonzi.">
 <meta property="og:image" content="assets/og.jpg">
 <meta name="theme-color" content="#0B0F13">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=3">
+<link rel="stylesheet" href="estilos.css?v=20261222b">
 </head>
 <body>
 <div class="luces"></div>
@@ -44,6 +44,7 @@
   <div class="envoltura">
     <p class="rotulo">A quién está dirigido</p>
     <h2 class="h2">¿Es para <em>vos?</em></h2>
+    <p class="bajada-para">Para <b>productores</b> y organizadores de eventos.</p>
     <div class="para">
       <div><span class="tilde">✓</span><p>Organizás eventos de forma <b>independiente</b>, con tu propia marca.</p></div>
       <div><span class="tilde">✓</span><p>Trabajás en <b>un salón o una agencia</b> y coordinás eventos.</p></div>
@@ -67,7 +68,7 @@
     <div id="vitrina">
       <p class="rotulo">Inscripción</p>
       <h2 class="h2">Viví las <em>4 Sessions.</em></h2>
-      <p class="cupos-aviso"><span class="latido"></span>Cupos limitados por encuentro</p>
+      <p class="cupos-aviso"><span class="latido"></span>Cupos limitados<span class="largo-cupos"> por encuentro</span></p>
       <div class="etapas" id="etapas"></div>
       <p class="cuenta" id="cuenta"></p>
       <div id="productos"><div class="cargando"><div class="spinner"></div>Cargando lugares disponibles…</div></div>
@@ -154,8 +155,8 @@
   <button class="boton" id="continuar" type="button">Continuar →</button>
 </div>
 
-<script src="config.js?v=3"></script>
-<script src="comun.js?v=3"></script>
+<script src="config.js?v=20261222b"></script>
+<script src="comun.js?v=20261222b"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, ev = null, cant = {}, enviando = false;
@@ -344,7 +345,7 @@
     var esTr = medio() === 'transferencia';
     $('total').innerHTML = (esTr && ev.transferencia ? '<s style="color:var(--tenue);font-size:16px;font-weight:600;margin-right:8px">' + F.plata(totalPlata()) + '</s>' : '') + F.plata(totalFinal());
     $('notaEtapa').textContent = 'Precio de ' + ev.etapa.nombre.toLowerCase() + '. ' + (esTr ? 'Tu lugar queda reservado hasta que validemos la transferencia.' : 'Tenés unos minutos para pagar: el lugar queda reservado mientras tanto.');
-    $('pagar').textContent = esTr ? 'Reservar y ver datos para transferir' : 'Ir a pagar';
+    $('pagar').textContent = esTr ? 'Reservar y ver los datos' : 'Ir a pagar';
     $('mpNota').hidden = esTr;
   }
   function mostrarFactura() { var cf = $('iva').value === 'Consumidor Final'; document.querySelectorAll('[data-fac]').forEach(function (x) { x.hidden = cf; }); }

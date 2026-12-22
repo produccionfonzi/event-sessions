@@ -97,6 +97,8 @@ section { padding: 34px 0; }
 .encuentro .fecha { font-weight: 700; font-size: 20px; text-align: right; white-space: nowrap; }
 .encuentro .fecha small { display: block; font-weight: 500; font-size: 13px; color: var(--tenue); }
 .encuentro.pasada { opacity: .45; }
+.bajada-para { margin: 6px 0 0; font-size: 18px; color: var(--suave); }
+.bajada-para b { color: var(--lima); font-weight: 700; }
 .para { margin: 22px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .para div { display: flex; gap: 14px; align-items: flex-start; background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px; }
 .para p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--suave); }
@@ -175,7 +177,8 @@ section { padding: 34px 0; }
 .checkout { display: none; }
 #tienda, #programa, #pase { scroll-margin-top: 74px; }
 .checkout.ver { display: block; }
-.form { display: grid; grid-template-columns: 1.3fr .9fr; gap: 22px; align-items: start; }
+.form { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr); gap: 22px; align-items: start; }
+.form > * { min-width: 0; }
 .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 20px; padding: 24px; }
 .caja + .caja { margin-top: 16px; }
 .caja h3 { margin: 0 0 4px; font-size: 18px; }
@@ -197,10 +200,11 @@ section { padding: 34px 0; }
 .resumen-col { position: sticky; top: 74px; }
 .resumen .linea { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--borde); font-size: 15px; }
 .resumen .linea span:last-child { font-weight: 700; white-space: nowrap; }
-.resumen .total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; }
+.resumen .total { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding-top: 14px; }
+.resumen .total b { text-align: right; margin-left: auto; }
 .resumen .total b { font-size: 30px; letter-spacing: -.5px; }
 .resumen .nota { font-size: 13px; color: var(--tenue); margin-top: 6px; }
-.resumen .boton { width: 100%; margin-top: 18px; }
+.resumen .boton { width: 100%; margin-top: 18px; white-space: normal; line-height: 1.25; }
 .medios { display: grid; gap: 8px; margin-top: 16px; }
 .medio { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: start; border: 1px solid var(--borde2); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, background .15s; }
 .medio:has(input:checked) { border-color: var(--lima); background: var(--limaT); }
@@ -257,7 +261,7 @@ footer .marca-mini { font-size: 26px; }
 /* Responsive */
 @media (max-width: 960px) {
   .grilla { grid-template-columns: repeat(2, 1fr); }
-  .form { grid-template-columns: 1fr; }
+  .form { grid-template-columns: minmax(0, 1fr); }
   .resumen-col { position: static; }
 }
 @media (max-width: 760px) {
@@ -289,7 +293,9 @@ footer .marca-mini { font-size: 26px; }
   .medio em { grid-column: 2; font-size: 17px; }
   .hero-card .rotulo, .rotulo { letter-spacing: 2px; }
   .cupos-aviso { letter-spacing: 1px; font-size: 12px; }
+  .resumen .total b { font-size: 26px; }
   .pills { gap: 8px; }
   .pill { padding: 7px 14px; font-size: 13px; }
 }
+@media (max-width: 380px) { .largo-cupos { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
