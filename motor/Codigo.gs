@@ -224,7 +224,7 @@ function crearAjustes_(ss) {
 
 const SESSIONS_INI = [
   ['S1', '#1', 'Honorarios', 'Cómo calcular tus honorarios y tu ganancia real en cada evento', '2027-02-02'],
-  ['S2', '#2', 'Running y timing', 'La estructura que hace que una fiesta fluya', '2027-02-16'],
+  ['S2', '#2', 'Running y timing', 'Aplicá el scrolling timing: el evento fluye, no se traba', '2027-02-16'],
   ['S3', '#3', 'Técnica', 'Conocimientos esenciales para organizadores', '2027-02-23'],
   ['S4', '#4', 'Equipo operativo', 'Roles claros y un equipo coordinado el día del evento', '2027-03-02']
 ];
@@ -254,7 +254,7 @@ function crearTipos_(ss) {
     sh.getRange(F0, 1, 5, 10).setValues([
       ['PASE', 'Pase completo', 'Los 4 encuentros + todo el material de trabajo', 'S1,S2,S3,S4', 160000, 190000, 220000, '', true, true],
       ['S1', '#1 Honorarios', 'Cómo calcular tus honorarios y tu ganancia real en cada evento', 'S1', 70000, 80000, 90000, '', true, false],
-      ['S2', '#2 Running y timing', 'La estructura que hace que una fiesta fluya', 'S2', 50000, 60000, 70000, '', true, false],
+      ['S2', '#2 Running y timing', 'Aplicá el scrolling timing: el evento fluye, no se traba', 'S2', 50000, 60000, 70000, '', true, false],
       ['S3', '#3 Técnica', 'Conocimientos esenciales para organizadores', 'S3', 50000, 60000, 70000, '', true, false],
       ['S4', '#4 Equipo operativo', 'Roles claros y un equipo coordinado el día del evento', 'S4', 50000, 60000, 70000, '', true, false]
     ]);
