@@ -323,3 +323,6 @@ footer .marca-mini { font-size: 26px; }
 .dto-tr .fin { border-top: 1px solid var(--borde2); margin-top: 4px; padding-top: 9px; }
 .dto-tr .fin b { font-size: 22px; white-space: nowrap; }
 .dto-tr p { margin: 6px 0 0; font-size: 13px; color: var(--suave); }
+
+.faq .destaque { color: var(--lima); font-weight: 800; }
+.faq .ig { display: inline-block; margin-top: 8px; color: var(--lima); font-weight: 700; text-decoration: none; }
