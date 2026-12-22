@@ -34,7 +34,7 @@
       <p class="por">POR <span id="por">ADRIANA FONZI</span></p>
       <p class="bajada" id="bajada">Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.</p>
       <div class="pills"><span class="pill lima">Desde febrero</span><span class="pill" id="horarioPill">Martes 18 a 21 h</span><span class="pill rojo"><span class="latido"></span>Cupos limitados</span></div>
-      <a class="cta-hero" href="#tienda">Quiero mi lugar <span aria-hidden="true">→</span></a>
+      <a class="cta-hero" href="#pase">Quiero las 4 Sessions <span aria-hidden="true">→</span></a>
     </div>
     <aside class="hero-card" id="heroCard" hidden></aside>
   </div>
@@ -53,7 +53,7 @@
   <div class="envoltura">
     <div id="vitrina">
       <p class="rotulo">Inscripción</p>
-      <h2 class="h2">Elegí <em>tu lugar.</em></h2>
+      <h2 class="h2">Viví las <em>4 Sessions.</em></h2>
       <p class="cupos-aviso"><span class="latido"></span>Cupos limitados por encuentro</p>
       <div class="etapas" id="etapas"></div>
       <p class="cuenta" id="cuenta"></p>
@@ -136,6 +136,7 @@
 </footer>
 
 <div class="carrito" id="carrito" aria-live="polite">
+  <div class="upsell" id="upsell" hidden></div>
   <div class="det"><div class="tot" id="carTot">$0</div><span id="carDet"></span></div>
   <button class="boton" id="continuar" type="button">Continuar →</button>
 </div>
@@ -245,13 +246,14 @@
     var sueltas = ev.tipos.filter(function (t) { return pases.indexOf(t) < 0; });
     var html = pases.map(function (t) {
       var ahorro = t.separado > t.precio ? t.separado - t.precio : 0;
-      return '<div class="pase' + (cant[t.id] ? ' elegida' : '') + '"><div><span class="sello">La mejor opción</span><h3>' + esc(t.nombre) + '</h3><p class="desc">' + esc(t.desc) + '</p>' +
+      return '<div class="pase' + (cant[t.id] ? ' elegida' : '') + '" id="pase"><div><span class="sello">Más conveniente</span><h3>' + esc(t.nombre) + '</h3><p class="desc">' + esc(t.desc) + '</p>' +
         '<div class="lista">' + t.incluye.map(function (id) { var s = sesionDe(id); return s ? '<span>' + esc(s.num + ' ' + s.nombre) + ' · ' + esc(s.corta) + '</span>' : ''; }).join('') + '</div></div>' +
         '<div class="lado">' + (t.separado ? '<div class="antes">' + F.plata(t.separado) + ' por separado</div>' : '') + '<div class="precio">' + F.plata(t.precio) + '</div>' +
         (ahorro ? '<span class="ahorro">Ahorrás ' + F.plata(ahorro) + '</span>' : '') +
         (t.siguiente ? '<div class="sube">Después sube a ' + F.plata(t.siguiente) + '</div>' : '') +
         (t.pocos && t.disp ? '<div class="sube" style="color:var(--rojo);font-weight:700">¡Quedan ' + t.disp + ' lugares!</div>' : '') + contador(t) + '</div></div>';
     }).join('');
+    if (pases.length && sueltas.length) html += '<p class="o-sueltas">O elegí solo la que necesitás.</p>';
     html += '<div class="grilla">' + sueltas.map(function (t) {
       var s = t.incluye.length === 1 ? sesionDe(t.incluye[0]) : null;
       return '<div class="card' + (cant[t.id] ? ' elegida' : '') + '"><div class="num">' + esc(s ? s.num : '✦') + '</div><h3>' + esc(s ? s.nombre : t.nombre) + '</h3>' +
@@ -263,10 +265,25 @@
     pintarCarrito();
   }
 
+  function upsell() {
+    var pase = ev.tipos.filter(function (t) { return (t.destacado || t.incluye.length > 1) && t.estado === 'venta'; })[0];
+    if (!pase || !ev.abierta) return '';
+    var ids = Object.keys(cant).filter(function (k) { return cant[k]; });
+    if (!ids.length || ids.some(function (k) { return k === pase.id || cant[k] > 1 || tipoDe(k).incluye.length !== 1; })) return '';
+    var suma = ids.reduce(function (a, k) { return a + tipoDe(k).precio * cant[k]; }, 0), dif = pase.precio - suma;
+    var txt = dif > 0 ? 'Por <b>' + F.plata(dif) + '</b> más te llevás las 4 Sessions' : 'Las 4 Sessions te salen menos: <b>' + F.plata(pase.precio) + '</b> con el pase';
+    return '<span>' + txt + '</span><button type="button" id="aPase" data-pase="' + esc(pase.id) + '">Pasarme al pase</button>';
+  }
+  $('carrito').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pase]'); if (!b) return;
+    cant = {}; cant[b.getAttribute('data-pase')] = 1; pintarProductos(); var pc = $('pase'); if (pc) pc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   function pintarCarrito() {
     var n = totalCant();
     $('carrito').classList.toggle('ver', n > 0 && !$('checkout').classList.contains('ver'));
     $('carTot').textContent = F.plata(totalPlata());
+    var up = upsell(); $('upsell').hidden = !up; $('upsell').innerHTML = up || '';
     $('carDet').textContent = Object.keys(cant).filter(function (k) { return cant[k]; }).map(function (k) { return cant[k] + ' × ' + tipoDe(k).nombre; }).join(' · ');
   }
 

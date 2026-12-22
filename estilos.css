@@ -145,6 +145,13 @@ section { padding: 34px 0; }
 .pase .sube { color: var(--tenue); font-size: 13px; margin-top: 4px; }
 .pase .contador, .pase .agregar, .pase .estado { max-width: 260px; margin-left: auto; }
 .pase .agregar { background: var(--lima); }
+.o-sueltas { margin: 34px 0 14px; font-family: var(--serif); font-style: italic; font-size: clamp(24px, 3vw, 30px); color: var(--suave); }
+.grilla .agregar { background: transparent; color: var(--texto); box-shadow: 0 0 0 1.5px var(--borde2) inset; }
+.grilla .agregar:hover { background: rgba(255,255,255,.06); }
+.carrito { flex-wrap: wrap; }
+.upsell { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -2px 0 2px -10px; padding: 9px 10px 9px 12px; border-radius: 14px; background: var(--limaT); border: 1px solid rgba(212,245,60,.35); font-size: 13.5px; color: var(--texto); }
+.upsell b { color: var(--lima); }
+.upsell button { flex: none; border: 0; border-radius: 30px; background: var(--lima); color: var(--negro); font-weight: 800; font-size: 13px; padding: 8px 13px; cursor: pointer; font-family: inherit; }
 .pase .agregar:hover { background: var(--lima2); }
 
 /* Carrito fijo */
@@ -161,7 +168,7 @@ section { padding: 34px 0; }
 
 /* Formulario */
 .checkout { display: none; }
-#tienda, #programa { scroll-margin-top: 64px; }
+#tienda, #programa, #pase { scroll-margin-top: 74px; }
 .checkout.ver { display: block; }
 .form { display: grid; grid-template-columns: 1.3fr .9fr; gap: 22px; align-items: start; }
 .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 20px; padding: 24px; }
