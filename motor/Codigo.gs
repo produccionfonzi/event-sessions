@@ -1,6 +1,6 @@
 /**
  * EVENT SESSIONS · TICKETERA — inscripciones con Mercado Pago, mails y recordatorios con el link de Meet
- * Versión 1.3.0 · todo se maneja desde la consola web (ajustes, Mercado Pago, Sessions, inscriptos, altas, facturación) · v1.2.0: pago por transferencia con descuento y validación desde la consola · v1.1.0: consola web para cargar los links de Meet (se mandan solos) · recordatorio el día anterior a las 19 h · basada en el motor de Fonzi Entradas (v1.20.7), simplificado para encuentros online.
+ * Versión 1.4.0 · cobro con la API de Orders de Mercado Pago (Checkout Pro) · v1.3.0: todo se maneja desde la consola web (ajustes, Mercado Pago, Sessions, inscriptos, altas, facturación) · v1.2.0: pago por transferencia con descuento y validación desde la consola · v1.1.0: consola web para cargar los links de Meet (se mandan solos) · recordatorio el día anterior a las 19 h · basada en el motor de Fonzi Entradas (v1.20.7), simplificado para encuentros online.
  *
  * Esta planilla es el "motor": guarda las Sessions, lo que se vende, las órdenes y los inscriptos,
  * habla con Mercado Pago y manda los mails. La tienda (index.html) y la página de la compra (orden.html)
@@ -11,7 +11,7 @@
  * NUNCA "Nueva implementación" (cambiaría la URL del API).
  */
 
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const TZ = 'America/Argentina/Buenos_Aires';
 const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar' };
 const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
@@ -271,7 +271,7 @@ function crearOrdenes_(ss) {
   const sh = obtener_(ss, H.ORD);
   titulo_(sh, '🧾 Órdenes', 'Una fila por compra. Pendiente = esperando el pago en Mercado Pago · A validar = eligió transferencia (validala desde la consola) · Aprobada = pagada · Vencida = no pagó a tiempo · Revisar = algo no cerró (mirá Notas) · Manual = alta manual.', ONC);
   cabecera_(sh, ['Orden', 'Creada', 'Estado', 'Nombre', 'Mail', 'DNI', 'Teléfono', 'Detalle', 'Ítems (sistema)', 'Asistentes (sistema)', 'Total', 'Etapa', 'Vence',
-    'MP preferencia', 'MP estado', 'MP pago', 'Aprobada', 'Clave (sistema)', 'Condición IVA', 'Razón social', 'CUIT / DNI', 'Domicilio', 'Notas'],
+    'MP order', 'MP estado', 'MP pago', 'Aprobada', 'Clave (sistema)', 'Condición IVA', 'Razón social', 'CUIT / DNI', 'Domicilio', 'Notas'],
     [95, 120, 90, 160, 200, 85, 110, 240, 110, 110, 95, 100, 120, 110, 120, 100, 120, 90, 130, 160, 110, 180, 260]);
   const n = Math.max(sh.getMaxRows() - F0 + 1, 100);
   sh.getRange(F0, OC.CREADA, n, 1).setNumberFormat('dd/mm hh:mm');
@@ -604,31 +604,38 @@ function apiCrearOrden_(p) {
   return { orden: orden.id, clave: orden.clave, total: orden.total, vence: orden.vence.getTime(), pagar: pref.url };
 }
 
+/**
+ * Cobro con la API de Orders de Mercado Pago (Checkout Pro).
+ * Devuelve el id de la order (ORD… / ORDTST… en prueba) y el link de pago (checkout_url).
+ */
 function crearPreferencia_(orden, aj, token) {
-  const f = d => Utilities.formatDate(d, TZ, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX");
-  const volver = aj.SITIO + '/orden.html?o=' + encodeURIComponent(orden.id) + '&k=' + encodeURIComponent(orden.clave);
+  const volver = aj.SITIO + '/orden.html?o=' + encodeURIComponent(orden.id) + '&k=' + encodeURIComponent(orden.clave) + '&mp=1';
+  const items = orden.items.map(x => ({ external_code: x.t, title: (x.nombre + ' · ' + aj.EVENTO).slice(0, 120), quantity: x.q, unit_price: monto2_(x.precio) }));
+  const total = orden.items.reduce((a, x) => a + Math.round(num_(x.precio) * 100) * x.q, 0) / 100;
+  const nom = String(orden.nombre || '').trim().split(/\s+/);
+  const minutos = Math.max(5, Math.round((orden.vence.getTime() - Date.now()) / 60000));
   const body = {
-    items: orden.items.map(x => ({ id: x.t, title: (x.nombre + ' · ' + aj.EVENTO).slice(0, 120), quantity: x.q, unit_price: x.precio, currency_id: 'ARS' })),
-    payer: { name: orden.nombre, email: orden.mail },
-    external_reference: orden.id,
-    back_urls: { success: volver, pending: volver, failure: volver },
-    auto_return: 'approved',
-    notification_url: aj.API + '?mp=1&o=' + encodeURIComponent(orden.id),
-    binary_mode: true,
-    expires: true,
-    expiration_date_from: f(new Date(Date.now() - 60000)),
-    expiration_date_to: f(orden.vence),
-    statement_descriptor: String(aj.MP_DESCRIPTOR || 'EVENTSESSIONS').slice(0, 22),
-    payment_methods: { excluded_payment_types: [{ id: 'ticket' }] }
+    type: 'online', processing_mode: 'manual', capture_mode: 'automatic_async',
+    external_reference: orden.id, total_amount: monto2_(total), description: (aj.EVENTO + ' · ' + orden.id).slice(0, 120),
+    expiration_time: 'PT' + minutos + 'M',
+    payer: { email: orden.mail, first_name: nom[0] || '', last_name: nom.slice(1).join(' ') },
+    items: items,
+    config: {
+      statement_descriptor: String(aj.MP_DESCRIPTOR || 'EVENTSESSIONS').slice(0, 22),
+      online: { success_url: volver, failure_url: volver, pending_url: volver, auto_return: 'approved' }
+    }
   };
-  const r = UrlFetchApp.fetch('https://api.mercadopago.com/checkout/preferences', {
-    method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + token, 'X-Idempotency-Key': orden.id }
+  const pedir = b => UrlFetchApp.fetch('https://api.mercadopago.com/v1/orders', {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(b), muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token, 'X-Idempotency-Key': orden.id + '-' + Utilities.getUuid().slice(0, 8) }
   });
-  const code = r.getResponseCode(), j = JSON.parse(r.getContentText() || '{}');
-  if (code >= 300 || !j.id) throw new Error('MP ' + code + ': ' + (j.message || j.error || r.getContentText().slice(0, 200)));
-  return { id: j.id, url: (/^TEST-/.test(token) && j.sandbox_init_point) ? j.sandbox_init_point : j.init_point };
+  let r = pedir(body), code = r.getResponseCode(), j = JSON.parse(r.getContentText() || '{}');
+  if (code === 400 && /expiration/i.test(r.getContentText())) { delete body.expiration_time; r = pedir(body); code = r.getResponseCode(); j = JSON.parse(r.getContentText() || '{}'); }
+  if (code >= 300 || !j.id || !j.checkout_url) throw new Error('MP ' + code + ': ' + (j.message || j.error || r.getContentText().slice(0, 300)));
+  props_().setProperty('MP_PRUEBA', /^ORDTST/.test(j.id) ? '1' : (props_().getProperty('MP_PRUEBA') || '0'));
+  return { id: j.id, url: j.checkout_url };
 }
+function monto2_(n) { return (Math.round(num_(n) * 100) / 100).toFixed(2); }
 
 function marcarOrden_(id, cambios) {
   const { sh, v } = leer_(H.ORD, ONC), i = v.findIndex(r => r[OC.ID - 1] === id);
@@ -646,7 +653,7 @@ function buscarOrden_(id) {
   return { fila: F0 + i, id: r[OC.ID - 1], estado: r[OC.ESTADO - 1], nombre: r[OC.NOMBRE - 1], mail: String(r[OC.MAIL - 1]).toLowerCase(), dni: r[OC.DNI - 1], tel: r[OC.TEL - 1],
     detalle: r[OC.DETALLE - 1], items: parseItems_(r[OC.ITEMS - 1]), asist: asist, total: num_(r[OC.TOTAL - 1]), etapa: r[OC.ETAPA - 1],
     vence: r[OC.VENCE - 1] instanceof Date ? r[OC.VENCE - 1] : null, clave: String(r[OC.CLAVE - 1]), iva: r[OC.IVA - 1], razon: r[OC.RAZON - 1], doc: r[OC.DOC - 1],
-    domicilio: r[OC.DOMICILIO - 1], notas: r[OC.NOTAS - 1] };
+    domicilio: r[OC.DOMICILIO - 1], notas: r[OC.NOTAS - 1], mpId: String(r[OC.MP_PREF - 1] || '') };
 }
 function inscriptosDeOrden_(id) {
   return leer_(H.INS, INC).v.filter(r => r[IC.ORDEN - 1] === id).map(filaIns_);
@@ -664,7 +671,8 @@ function apiEstado_(p) {
   if ((o.estado === EST.PEND || o.estado === EST.VENC) && p.pago && /^\d+$/.test(String(p.pago))) {
     try { procesarPagoId_(String(p.pago)); } catch (err) { console.error(err); }
     o = buscarOrden_(id);
-  } else if (o.estado === EST.PEND && p.revisar) {
+  }
+  if ((o.estado === EST.PEND || o.estado === EST.VENC) && p.revisar && props_().getProperty('MP_TOKEN')) {
     try { revisarOrden_(o); } catch (err) { console.error(err); }
     o = buscarOrden_(id);
   }
@@ -692,15 +700,27 @@ function mpGet_(path) {
 function webhookMP_(p, body) {
   const tipo = String(body.type || body.topic || p.type || p.topic || '');
   const id = String((body.data && body.data.id) || p['data.id'] || (tipo === 'payment' ? (p.id || body.id || '') : '') || '');
+  if (tipo === 'order' && /^ORD[A-Z0-9]+$/i.test(id)) { const ord = mpGet_('/v1/orders/' + encodeURIComponent(id)); if (ord) procesarOrdenMP_(ord); return; }
   if (/payment/.test(tipo) && /^\d+$/.test(id)) { procesarPagoId_(id); return; }
   if (p.o) { const o = buscarOrden_(String(p.o)); if (o && (o.estado === EST.PEND || o.estado === EST.VENC)) revisarOrden_(o); }
 }
 function revisarOrden_(o) {
+  if (/^ORD/.test(o.mpId || '')) { const ord = mpGet_('/v1/orders/' + encodeURIComponent(o.mpId)); return ord ? procesarOrdenMP_(ord) : null; }
   const j = mpGet_('/v1/payments/search?sort=date_created&criteria=desc&external_reference=' + encodeURIComponent(o.id));
   const res = Array.isArray(j) ? j : ((j && j.results) || []);
   const aprob = res.find(x => x.status === 'approved');
   if (aprob) return procesarPago_(aprob);
   return res[0] ? procesarPago_(res[0]) : null;
+}
+/** Traduce una order de la API de Orders al formato de pago que entiende procesarPago_. */
+function procesarOrdenMP_(ord) {
+  const pagos = (ord.transactions && ord.transactions.payments) || [];
+  const ok = pagos.filter(x => x.status === 'processed');
+  const st = String(ord.status || '');
+  const estado = st === 'processed' ? 'approved' : st === 'canceled' ? 'cancelled' : st === 'failed' ? 'rejected' : /refunded|charged_back|expired/.test(st) ? st : 'pending';
+  const pagado = ord.total_paid_amount != null && ord.total_paid_amount !== '' ? num_(ord.total_paid_amount) : ok.reduce((a, x) => a + num_(x.paid_amount || x.amount), 0);
+  return procesarPago_({ id: (ok[0] && ok[0].id) || ord.id, external_reference: ord.external_reference, status: estado, status_detail: ord.status_detail || '',
+    transaction_amount: pagado, currency_id: ord.currency || 'ARS', date_approved: st === 'processed' ? (ord.last_updated_date || null) : null, orden_mp: ord.id });
 }
 function procesarPagoId_(pagoId) { const pago = mpGet_('/v1/payments/' + pagoId); return pago ? procesarPago_(pago) : null; }
 
@@ -1167,7 +1187,7 @@ function apiConsola_(p) {
   if (p.op === 'rechazar') { const o = rechazarTransferencia_(String(p.id || ''), String(p.motivo || '').trim()); msg = 'Rechazada. Se liberó el lugar y le avisamos a ' + o.nombre + '.'; }
   if (p.op === 'precios') msg = guardarPrecios_(p);
   if (p.op === 'ajustes') msg = guardarAjustes_(p.valores || {});
-  if (p.op === 'token') msg = guardarToken_(String(p.token || '').trim());
+  if (p.op === 'token') msg = guardarToken_(String(p.token || '').trim(), p.prueba === true);
   if (p.op === 'venta') { ajuste_('VENTA_ABIERTA', p.abierta === true); borrarCacheEvento_(); msg = p.abierta === true ? 'Venta abierta ✓' : 'Venta cerrada.'; }
   if (p.op === 'sesion') msg = guardarSesion_(p);
   if (p.op === 'material') { const s = sessions_().find(x => x.id === String(p.id || '').toUpperCase()); if (!s) throw new Error('No encontré esa Session.'); msg = 'Material enviado a ' + mandarMaterial_(s) + ' persona(s) ✓'; }
@@ -1278,13 +1298,13 @@ function estadoMP_() {
   const t = props_().getProperty('MP_TOKEN');
   return t ? { conectado: true, prueba: /^TEST-/.test(t) || props_().getProperty('MP_PRUEBA') === '1', cuenta: props_().getProperty('MP_CUENTA') || '', fin: t.slice(-4) } : { conectado: false };
 }
-function guardarToken_(t) {
+function guardarToken_(t, esPrueba) {
   if (!/^(TEST|APP_USR)-[\w-]{20,}$/.test(t)) throw new Error('Eso no parece un Access Token: tiene que empezar con TEST- o APP_USR-.');
   const antes = props_().getProperty('MP_TOKEN');
   props_().setProperty('MP_TOKEN', t);
   let yo;
   try { yo = mpGet_('/users/me'); } catch (e) { if (antes) props_().setProperty('MP_TOKEN', antes); else props_().deleteProperty && props_().deleteProperty('MP_TOKEN'); throw new Error('Mercado Pago no aceptó ese token: ' + mensaje_(e)); }
-  const prueba = /^TEST-/.test(t) || (yo && /^TESTUSER/i.test(String(yo.nickname || '')));
+  const prueba = /^TEST-/.test(t) || esPrueba === true || (yo && /^TESTUSER/i.test(String(yo.nickname || '')));
   props_().setProperty('MP_CUENTA', String((yo && (yo.nickname || yo.email)) || ''));
   props_().setProperty('MP_PRUEBA', prueba ? '1' : '0');
   return 'Mercado Pago conectado ✓ ' + (yo && yo.nickname ? '(' + yo.nickname + ')' : '') + (prueba ? ' · PRUEBA' : ' · REAL');
@@ -1340,14 +1360,14 @@ function menuVenta() {
   if (aj.TRANSF_ON === true && !transfOn_(aj)) faltan.push('el alias o CBU para transferencias en Ajustes (o destildá la transferencia)');
   if (!aj.API) faltan.push('la URL del API (implementá la aplicación web y corré Instalar / reparar)');
   if (faltan.length) return aviso_('Antes de abrir falta: ' + faltan.join(', ') + '.');
-  const prueba = /^TEST-/.test(props_().getProperty('MP_TOKEN') || '');
+  const prueba = estadoMP_().prueba;
   if (ui.alert('Abrir la venta', (prueba ? 'Ojo: estás con el token de PRUEBA de Mercado Pago (no cobra de verdad).\n\n' : '') + (aj.PRUEBA === true ? 'Modo prueba está tildado en Ajustes.\n\n' : '') + '¿Abrir la venta?', ui.ButtonSet.YES_NO) === ui.Button.YES) {
     ajuste_('VENTA_ABIERTA', true); borrarCacheEvento_(); actualizarTodo_();
   }
 }
 function menuActualizar() { borrarCacheEvento_(); actualizarTodo_(); aviso_('Panel y listas actualizados ✓'); }
 function menuToken() {
-  const t = pedir_('Mercado Pago', 'Pegá el Access Token de la cuenta que cobra (Mercado Pago → Tus integraciones → Credenciales).\nEl de prueba empieza con TEST-, el real con APP_USR-.');
+  const t = pedir_('Mercado Pago', 'Pegá el Access Token REAL de la cuenta que cobra (Mercado Pago → Tus integraciones → Credenciales de producción).\nPara el de prueba usá la consola web (Ajustes → Mercado Pago) y tildá "Es de prueba".');
   if (t == null) return;
   try { aviso_(guardarToken_(t)); } catch (e) { aviso_(mensaje_(e)); }
 }

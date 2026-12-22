@@ -167,6 +167,7 @@
         <h3>Mercado Pago (cuenta de Adri)</h3>
         <p style="color:var(--suave);font-size:14px;margin:-6px 0 12px" id="mpTxt"></p>
         <div class="fila-link"><input class="in" id="mpToken" placeholder="Pegá el Access Token (TEST-… o APP_USR-…)" autocomplete="off"><button class="boton chico" id="guardarToken" type="button">Conectar</button></div>
+        <div class="chk" style="margin-top:10px"><input type="checkbox" id="mpPrueba"><label for="mpPrueba">Es el de prueba (sacado de Credenciales de prueba)</label></div>
         <div class="res" id="resToken"></div>
       </div>
       <div id="ajustes"></div>
@@ -416,7 +417,7 @@
   });
   $('guardarToken').addEventListener('click', function () {
     var t = $('mpToken').value.trim(); if (!t) return res($('resToken'), false, 'Pegá el token primero.');
-    accion('token', { token: t }, $('guardarToken'), function () { return $('resToken'); }, 'Conectando…').then(function () { $('mpToken').value = ''; libre($('guardarToken')); });
+    accion('token', { token: t, prueba: $('mpPrueba').checked }, $('guardarToken'), function () { return $('resToken'); }, 'Conectando…').then(function () { $('mpToken').value = ''; libre($('guardarToken')); });
   });
   $('cambiarClave').addEventListener('click', function () {
     var n = $('nuevaClave').value; if (n.length < 6) return res($('resClave'), false, 'Mínimo 6 caracteres.');

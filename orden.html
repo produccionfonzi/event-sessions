@@ -93,7 +93,7 @@
     $('contenido').innerHTML = cabeza('!', 'mal', 'Estamos<br>revisando', 'Hay algo para revisar en esta compra (' + esc(r.estado) + '). Te escribimos a ' + esc(r.mail) + '.');
   }
   function consultar() {
-    var p = { o: o, k: k }; if (pago) p.pago = pago; if (intentos > 0) p.revisar = 1;
+    var p = { o: o, k: k }; if (pago) p.pago = pago; if (intentos > 0 || F.param('mp')) p.revisar = 1;
     F.get('estado', p).then(pintar).catch(function (e) {
       $('contenido').innerHTML = cabeza('!', 'mal', 'Ups', esc(F.msg(e))) + '<div style="text-align:center"><button class="boton fantasma" onclick="location.reload()">Reintentar</button></div>';
     });
