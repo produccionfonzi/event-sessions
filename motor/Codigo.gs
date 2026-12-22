@@ -11,7 +11,7 @@
  * NUNCA "Nueva implementación" (cambiaría la URL del API).
  */
 
-const VERSION = '1.5.1';
+const VERSION = '1.5.2';
 const TZ = 'America/Argentina/Buenos_Aires';
 const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar', ING: 'Ingresos' };
 const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'ING', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
@@ -854,7 +854,7 @@ function mailTransferencia_(id) {
 function mailAvisoTransferencia_(id) {
   const aj = ajustes_(), para = String(aj.AVISO_VENTAS || '').split(/[,;\s]+/).filter(mailOk_); if (!para.length) return;
   const o = buscarOrden_(id);
-  enviarMail_(para.join(','), '🏦 Transferencia a validar · ' + o.nombre + ' · ' + plata_(o.total), plantilla_(aj, 'TRANSFERENCIA A VALIDAR',
+  enviarMail_(para.join(','), 'Transferencia a validar · ' + o.nombre + ' · ' + plata_(o.total), plantilla_(aj, 'TRANSFERENCIA A VALIDAR',
     '<p><b>' + esc_(o.nombre) + '</b> (' + esc_(o.mail) + ' · ' + esc_(o.tel || '') + ')</p><p>' + esc_(o.detalle) + ' · <b>' + plata_(o.total) + '</b></p><p>Cuando llegue la plata, validala desde la consola' + (aj.SITIO ? ' (' + esc_(aj.SITIO) + '/consola.html)' : '') + ' y le llega la confirmación con los links.</p>'));
 }
 /** Valida una transferencia: inscribe, pasa a Para facturar y manda la confirmación (con los links ya cargados). */
@@ -1030,7 +1030,7 @@ function enviarMailsOrden_(ordenId) {
   const conLink = (s, lista) => (s.meet && s.inicio && s.inicio.getTime() > Date.now() && props_().getProperty('linkEnviado_' + s.id) === s.meet) ?
     lista.map(x => '<br><a href="' + esc_(linkEntrada_(aj, x, s)) + '" style="color:#3E5A00;font-size:13px;font-weight:bold">' + (lista.length > 1 ? 'Entrar como ' + esc_(x.nombre) : 'Entrar a la Session') + ' →</a>').join('') : '';
   const tablaDe = ids => '<table style="width:100%;border-collapse:collapse;margin:8px 0 4px">' + Object.keys(ids).map(id => ses[id]).filter(Boolean).sort((a, b) => (a.inicio || 0) - (b.inicio || 0)).map(s => filaSession_(s, conLink(s, ids[s.id]))).join('') + '</table>';
-  const meet = '<div style="background:#F4F6F1;border-left:4px solid #D4F53C;padding:12px 14px;border-radius:8px;margin-top:16px;font-size:14px"><b>¿Y el link?</b> Te llega por mail apenas esté listo, y te lo recordamos el día anterior a cada encuentro a las ' + esc_(aj.RECORD_HORA || 19) + ' h. Agendá los martes de 18 a 21 h 😉</div>';
+  const meet = '<div style="background:#F4F6F1;border-left:4px solid #D4F53C;padding:12px 14px;border-radius:8px;margin-top:16px;font-size:14px"><b>¿Y el link?</b> Te llega por mail apenas esté listo, y te lo recordamos el día anterior a cada encuentro a las ' + esc_(aj.RECORD_HORA || 19) + ' h. Agendá los martes de 18 a 21 h.</div>';
   const link = linkOrden_(aj, o);
   // Quien compró
   const otros = Object.keys(porMail).filter(m => m !== o.mail);
@@ -1042,13 +1042,13 @@ function enviarMailsOrden_(ordenId) {
   cuerpo += '<p style="margin:16px 0 0;font-size:14px;color:#5D6673">Compra ' + esc_(o.id) + ' · ' + esc_(o.detalle) + (o.total > 0 ? ' · ' + plata_(o.total) : '') + '</p>';
   if (propio) cuerpo += meet;
   if (link) cuerpo += boton_('Ver mi inscripción', link);
-  enviarMail_(o.mail, '✓ Estás inscripto/a · ' + aj.EVENTO, plantilla_(aj, 'INSCRIPCIÓN CONFIRMADA', cuerpo));
+  enviarMail_(o.mail, 'Estás inscripto/a · ' + aj.EVENTO, plantilla_(aj, 'INSCRIPCIÓN CONFIRMADA', cuerpo));
   // Cada persona con otro mail
   otros.forEach(m => {
     const x = porMail[m];
     const c = '<p style="margin:0 0 6px;font-size:20px"><b>¡Hola, ' + esc_(String(x.nombre).split(' ')[0]) + '!</b></p><p style="margin:0 0 14px">' + esc_(o.nombre) + ' te inscribió a <b>' + esc_(aj.EVENTO) + '</b>. Estos son tus encuentros:</p>' +
       tablaDe(x.sesiones) + meet;
-    enviarMail_(m, '✓ Te inscribieron a ' + aj.EVENTO, plantilla_(aj, 'INSCRIPCIÓN CONFIRMADA', c));
+    enviarMail_(m, 'Te inscribieron a ' + aj.EVENTO, plantilla_(aj, 'INSCRIPCIÓN CONFIRMADA', c));
   });
 }
 function mailAvisoVenta_(ordenId) {
@@ -1058,7 +1058,7 @@ function mailAvisoVenta_(ordenId) {
   const cupos = sessions_().map(s => { const x = ocup[s.id] || { insc: 0 }; return s.num + ' ' + s.nombre + ': ' + x.insc + ' de ' + s.cupo; }).join('<br>');
   const c = '<p><b>' + esc_(o.nombre) + '</b> (' + esc_(o.mail) + ' · ' + esc_(o.tel || '') + ')</p><p>' + esc_(o.detalle) + ' · <b>' + plata_(o.total) + '</b> · ' + esc_(o.etapa || '') + '</p>' +
     '<p style="font-size:13px;color:#5D6673">' + cupos + '</p>';
-  enviarMail_(para.join(','), '💸 Nueva inscripción · ' + o.detalle, plantilla_(aj, 'NUEVA VENTA', c));
+  enviarMail_(para.join(','), 'Nueva inscripción · ' + o.detalle, plantilla_(aj, 'NUEVA VENTA', c));
 }
 
 /** Manda el link de Meet de una Session a todos sus inscriptos válidos. cual: 'dia' | 'hoy' | 'manual'. */
@@ -1153,7 +1153,7 @@ function cadaHora() {
     const para = String(aj.AVISO_VENTAS || '').split(/[,;\s]+/).filter(mailOk_), clave = 'faltaMeet_' + hoyAr + '_' + horaAr;
     if (para.length && !props_().getProperty(clave)) {
       props_().setProperty(clave, '1');
-      enviarMail_(para.join(','), '⚠ Falta el link de Meet · ' + faltan.map(s => s.num).join(', '),
+      enviarMail_(para.join(','), 'Falta el link de Meet · ' + faltan.map(s => s.num).join(', '),
         plantilla_(aj, 'FALTA EL LINK', '<p>Hay que mandar el recordatorio de <b>' + faltan.map(s => esc_(s.num + ' ' + s.nombre)).join(', ') + '</b> pero falta el link de Meet en la pestaña Sessions. Pegalo y el sistema lo manda en la próxima hora.</p>'));
     }
   }

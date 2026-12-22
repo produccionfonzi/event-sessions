@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261222d">
+<link rel="stylesheet" href="estilos.css?v=20261222f">
 </head>
 <body>
 <div class="luces"></div>
@@ -46,10 +46,10 @@
     <h2 class="h2">¿Es para <em>vos?</em></h2>
     <p class="bajada-para">Para <b>productores</b> y organizadores de eventos.</p>
     <div class="para">
-      <div><span class="tilde">✓</span><p>Organizás eventos de forma <b>independiente</b>, con tu propia marca.</p></div>
-      <div><span class="tilde">✓</span><p>Trabajás en <b>un salón o una agencia</b> y coordinás eventos.</p></div>
-      <div><span class="tilde">✓</span><p>Estás empezando y querés hacerlo con una <b>base sólida</b>.</p></div>
-      <div><span class="tilde">✓</span><p>Querés <b>números claros</b>: conocer tu rentabilidad y tener un método propio para definir cuánto cobrar.</p></div>
+      <div><span class="tilde" data-ico="check"></span><p>Organizás eventos de forma <b>independiente</b>, con tu propia marca.</p></div>
+      <div><span class="tilde" data-ico="check"></span><p>Trabajás en <b>un salón o una agencia</b> y coordinás eventos.</p></div>
+      <div><span class="tilde" data-ico="check"></span><p>Estás empezando y querés hacerlo con una <b>base sólida</b>.</p></div>
+      <div><span class="tilde" data-ico="check"></span><p>Querés <b>números claros</b>: conocer tu rentabilidad y tener un método propio para definir cuánto cobrar.</p></div>
     </div>
   </div>
 </section>
@@ -114,12 +114,12 @@
             <p class="ahorro-tr" id="ahorroTr" hidden></p>
             <p class="nota" id="notaEtapa"></p>
             <div class="medios" id="medios" hidden>
-              <label class="medio"><input type="radio" name="medio" value="mp" checked><span><b>Mercado Pago</b><small>Tarjeta de crédito, débito o dinero en cuenta. Confirmación al instante.</small></span><em id="precioMp"></em></label>
-              <label class="medio"><input type="radio" name="medio" value="transferencia"><span><b>Transferencia <i class="off" id="offTxt"></i></b><small>Te reservamos el lugar y te pasamos los datos. Se confirma cuando validamos el pago.</small></span><em id="precioTr"></em></label>
+              <label class="medio"><input type="radio" name="medio" value="mp" checked><span><b><span class="m-ic" data-ico="tarjeta"></span>Mercado Pago</b><small>Tarjeta de crédito, débito o dinero en cuenta. Confirmación al instante.</small></span><em id="precioMp"></em></label>
+              <label class="medio"><input type="radio" name="medio" value="transferencia"><span><b><span class="m-ic" data-ico="transferencia"></span>Transferencia <i class="off" id="offTxt"></i></b><small>Te reservamos el lugar y te pasamos los datos. Se confirma cuando validamos el pago.</small></span><em id="precioTr"></em></label>
             </div>
             <label class="check" style="margin-top:16px"><input type="checkbox" id="acepta"><span id="condiciones"></span></label>
             <button class="boton" id="pagar" type="submit">Ir a pagar</button>
-            <div class="mp" id="mpNota">🔒 Pagás seguro con Mercado Pago</div>
+            <div class="mp" id="mpNota"><span data-ico="candado"></span>Pagás seguro con Mercado Pago</div>
             <div class="error" id="error"></div>
           </div>
         </div>
@@ -157,8 +157,8 @@
   <button class="boton" id="continuar" type="button">Continuar →</button>
 </div>
 
-<script src="config.js?v=20261222d"></script>
-<script src="comun.js?v=20261222d"></script>
+<script src="config.js?v=20261222f"></script>
+<script src="comun.js?v=20261222f"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, ev = null, cant = {}, enviando = false;
@@ -334,8 +334,8 @@
   function faqTr() { var f = $('faqTr'); if (f && ev.transferencia) f.textContent = ev.transferencia.desc > 0 ? ' con ' + ev.transferencia.desc + '% de descuento' : ''; }
   function formasPago() {
     var tr = ev.transferencia, d = tr && tr.desc > 0 ? tr.desc : 0, h = '';
-    if (ev.mp) h += '<div class="fp"><span class="fp-ic">💳</span><div><b>Mercado Pago</b><small>Tarjeta de crédito, débito o dinero en cuenta</small></div></div>';
-    if (tr) h += '<div class="fp fp-tr"><span class="fp-ic">🏦</span><div><b>Transferencia' + (d ? ' <i class="off">' + d + '% OFF</i>' : '') + '</b><small>' + (d ? 'Pagás ' + d + '% menos que el precio de lista' : 'Te pasamos los datos al reservar') + '</small></div></div>';
+    if (ev.mp) h += '<div class="fp"><span class="fp-ic">' + F.ico('tarjeta') + '</span><div><b>Mercado Pago</b><small>Tarjeta de crédito, débito o dinero en cuenta</small></div></div>';
+    if (tr) h += '<div class="fp fp-tr"><span class="fp-ic">' + F.ico('transferencia') + '</span><div><b>Transferencia' + (d ? ' <i class="off">' + d + '% OFF</i>' : '') + '</b><small>' + (d ? 'Pagás ' + d + '% menos que el precio de lista' : 'Te pasamos los datos al reservar') + '</small></div></div>';
     return h ? '<div class="formas-pago"><p class="fp-tit">Formas de pago</p><div class="fp-lista">' + h + '</div></div>' : '';
   }
   function medio() { var r = document.querySelector('input[name="medio"]:checked'); return r ? r.value : 'mp'; }

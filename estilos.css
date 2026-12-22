@@ -210,7 +210,9 @@ section { padding: 34px 0; }
 .fp-tit { margin: 0 0 8px; font-size: 12px; letter-spacing: 1.5px; font-weight: 800; text-transform: uppercase; color: var(--tenue); }
 .fp-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .fp { display: flex; gap: 12px; align-items: center; border: 1px solid var(--borde2); border-radius: 14px; padding: 12px 14px; background: var(--panel); min-width: 0; }
-.fp-ic { font-size: 22px; line-height: 1; }
+.fp-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--borde2); display: grid; place-items: center; color: var(--lima); }
+.fp-ic .ico { width: 24px; height: 24px; }
+.fp-tr .fp-ic { background: var(--lima); border-color: var(--lima); color: var(--negro); }
 .fp b { display: block; font-size: 15px; }
 .fp small { display: block; color: var(--tenue); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
 .fp-tr { border-color: var(--lima); background: var(--limaT); }
@@ -326,3 +328,14 @@ footer .marca-mini { font-size: 26px; }
 
 .faq .destaque { color: var(--lima); font-weight: 800; }
 .faq .ig { display: inline-block; margin-top: 8px; color: var(--lima); font-weight: 700; text-decoration: none; }
+
+/* Íconos propios */
+.ico { display: block; width: 1em; height: 1em; }
+.ico .r { fill: currentColor; stroke: none; }
+.fp-tr .fp-ic .ico .r { fill: currentColor; }
+.para .tilde .ico { width: 17px; height: 17px; stroke-width: 2.4; }
+.mp [data-ico] .ico { width: 15px; height: 15px; color: var(--lima); }
+.medio .m-ic { display: inline-block; vertical-align: -3px; margin-right: 6px; color: var(--lima); }
+.medio .m-ic .ico { width: 17px; height: 17px; }
+.ok-hero .icono .ico { width: 38px; height: 38px; stroke-width: 1.9; }
+.medio .off { white-space: nowrap; display: inline-block; }

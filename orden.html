@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261222d">
+<link rel="stylesheet" href="estilos.css?v=20261222f">
 </head>
 <body>
 <div class="luces"></div>
@@ -23,8 +23,8 @@
 
 <footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span><span id="contacto"></span></div></footer>
 
-<script src="config.js?v=20261222d"></script>
-<script src="comun.js?v=20261222d"></script>
+<script src="config.js?v=20261222f"></script>
+<script src="comun.js?v=20261222f"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, o = F.param('o'), k = F.param('k'), pago = F.param('payment_id') || F.param('collection_id'), intentos = 0;
@@ -46,7 +46,7 @@
           (r.inscriptos.length > 1 ? '<br><span style="font-size:13px">' + v.quienes.map(esc).join(', ') + '</span>' : '') + '</p></div>' +
           (cal ? '<a href="' + esc(cal) + '" target="_blank" rel="noopener">+ Agendar</a>' : '<span></span>') + '</div>');
       });
-      $('contenido').innerHTML = cabeza('✓', '', '¡Nos vemos,<br>' + nom + '!', 'Tu inscripción está confirmada. Te mandamos los detalles a <b style="color:var(--texto)">' + esc(r.mail) + '</b>.') +
+      $('contenido').innerHTML = cabeza(F.ico('check'), '', '¡Nos vemos,<br>' + nom + '!', 'Tu inscripción está confirmada. Te mandamos los detalles a <b style="color:var(--texto)">' + esc(r.mail) + '</b>.') +
         '<div class="angosto"><p class="rotulo">Tus encuentros</p><div class="programa mis">' + filas.join('') + '</div>' +
         '<div class="aviso-link"><b>¿Y el link de Meet?</b> Te llega por mail apenas esté listo, y te lo recordamos el día anterior a cada encuentro a las 19 h. Si no lo ves, revisá spam o promociones.</div>' +
         '<p style="color:var(--tenue);font-size:13px;margin-top:22px">Compra ' + esc(r.orden) + ' · ' + esc(r.detalle) + (r.total ? ' · ' + F.plata(r.total) : '') + '</p></div>';
@@ -57,7 +57,7 @@
       var t = r.transferencia, dato = function (k, v) { return v ? '<div class="d"><div><small>' + k + '</small><b>' + esc(v) + '</b></div><button class="copiar" type="button" data-c="' + esc(v) + '">Copiar</button></div>' : ''; };
       var envio = t.whatsapp ? '<a class="cta-hero" target="_blank" rel="noopener" href="https://wa.me/' + esc(t.whatsapp) + '?text=' + encodeURIComponent(t.mensaje) + '">Mandar el comprobante por WhatsApp</a>'
         : (t.mail ? '<p style="color:var(--suave)">Mandá el comprobante a <b style="color:var(--texto)">' + esc(t.mail) + '</b> (o respondé el mail que te mandamos).</p>' : '<p style="color:var(--suave)">Respondé el mail que te mandamos con el comprobante.</p>');
-      $('contenido').innerHTML = cabeza('⏳', 'espera', 'Tu lugar está<br>reservado', 'Falta un paso, ' + nom + ': transferí y mandanos el comprobante. Cuando lo validemos te llega la confirmación con los links de Meet.') +
+      $('contenido').innerHTML = cabeza(F.ico('espera'), 'espera', 'Tu lugar está<br>reservado', 'Falta un paso, ' + nom + ': transferí y mandanos el comprobante. Cuando lo validemos te llega la confirmación con los links de Meet.') +
         '<div class="angosto">' + (t.lista > t.total ? '<div class="dto-tr"><div><span>Precio de lista</span><s>' + F.plata(t.lista) + '</s></div><div class="ok"><span>' + t.desc + '% off por transferencia</span><b>−' + F.plata(t.lista - t.total) + '</b></div><div class="fin"><span>Total a transferir</span><b>' + F.plata(t.total) + '</b></div><p>Ya tiene el descuento aplicado: ahorrás ' + F.plata(t.lista - t.total) + '.</p></div>' : '') + '<p class="rotulo">Datos para transferir</p><div class="datos-tr">' + dato(t.lista > t.total ? 'Total a transferir' : 'Total (' + t.desc + '% off incluido)', F.plata(t.total)) + dato('Alias', t.alias) + dato('CBU / CVU', t.cbu) +
         (t.titular ? '<div class="d"><div><small>Titular</small><b>' + esc(t.titular) + '</b></div></div>' : '') + (t.banco ? '<div class="d"><div><small>Banco</small><b>' + esc(t.banco) + '</b></div></div>' : '') + '</div>' +
         '<div style="text-align:center;margin-top:24px">' + envio + '</div>' +
@@ -68,7 +68,7 @@
       return;
     }
     if (r.estado === 'Rechazada') {
-      $('contenido').innerHTML = cabeza('!', 'mal', 'Reserva<br>cancelada', 'No pudimos validar la transferencia y liberamos el lugar. Si ya pagaste, escribinos y lo resolvemos.') +
+      $('contenido').innerHTML = cabeza(F.ico('alerta'), 'mal', 'Reserva<br>cancelada', 'No pudimos validar la transferencia y liberamos el lugar. Si ya pagaste, escribinos y lo resolvemos.') +
         '<div style="text-align:center"><a class="cta-hero" href="./#tienda">Volver a la inscripción</a></div>';
       return;
     }
@@ -79,26 +79,26 @@
         intentos++; setTimeout(consultar, 5000); return;
       }
       var falta = r.vence ? Math.max(0, Math.round((r.vence - Date.now()) / 60000)) : 0;
-      $('contenido').innerHTML = cabeza('!', 'espera', rechazado ? 'El pago no<br>se completó' : 'Todavía no<br>vemos el pago',
+      $('contenido').innerHTML = cabeza(F.ico('alerta'), 'espera', rechazado ? 'El pago no<br>se completó' : 'Todavía no<br>vemos el pago',
         (rechazado ? 'No pasó nada: no se te cobró. ' : 'Si ya pagaste, puede demorar unos minutos: te llega un mail apenas se acredite. ') +
         (falta ? 'Tu lugar sigue reservado ' + falta + ' minuto' + (falta > 1 ? 's' : '') + ' más.' : '')) +
         '<div style="text-align:center"><a class="cta-hero" href="./#tienda">Volver a intentar</a></div>';
       return;
     }
     if (r.estado === 'Vencida') {
-      $('contenido').innerHTML = cabeza('⏱', 'mal', 'La reserva<br>venció', 'Pasó el tiempo para pagar y liberamos el lugar. Si se te cobró, escribinos y lo resolvemos.') +
+      $('contenido').innerHTML = cabeza(F.ico('reloj'), 'mal', 'La reserva<br>venció', 'Pasó el tiempo para pagar y liberamos el lugar. Si se te cobró, escribinos y lo resolvemos.') +
         '<div style="text-align:center"><a class="cta-hero" href="./#tienda">Volver a la inscripción</a></div>';
       return;
     }
-    $('contenido').innerHTML = cabeza('!', 'mal', 'Estamos<br>revisando', 'Hay algo para revisar en esta compra (' + esc(r.estado) + '). Te escribimos a ' + esc(r.mail) + '.');
+    $('contenido').innerHTML = cabeza(F.ico('alerta'), 'mal', 'Estamos<br>revisando', 'Hay algo para revisar en esta compra (' + esc(r.estado) + '). Te escribimos a ' + esc(r.mail) + '.');
   }
   function consultar() {
     var p = { o: o, k: k }; if (pago) p.pago = pago; if (intentos > 0 || F.param('mp')) p.revisar = 1;
     F.get('estado', p).then(pintar).catch(function (e) {
-      $('contenido').innerHTML = cabeza('!', 'mal', 'Ups', esc(F.msg(e))) + '<div style="text-align:center"><button class="boton fantasma" onclick="location.reload()">Reintentar</button></div>';
+      $('contenido').innerHTML = cabeza(F.ico('alerta'), 'mal', 'Ups', esc(F.msg(e))) + '<div style="text-align:center"><button class="boton fantasma" onclick="location.reload()">Reintentar</button></div>';
     });
   }
-  if (!o || !k) $('contenido').innerHTML = cabeza('?', 'mal', 'Falta el link', 'Abrí esta página desde el botón del mail de confirmación.');
+  if (!o || !k) $('contenido').innerHTML = cabeza(F.ico('pregunta'), 'mal', 'Falta el link', 'Abrí esta página desde el botón del mail de confirmación.');
   else consultar();
 })();
 </script>
