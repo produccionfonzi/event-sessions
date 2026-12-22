@@ -226,7 +226,7 @@ const SESSIONS_INI = [
   ['S1', '#1', 'Honorarios', 'Cómo calcular tus honorarios y tu ganancia real en cada evento', '2027-02-02'],
   ['S2', '#2', 'Running y timing', 'Aplicá el scrolling timing: el evento fluye, no se traba', '2027-02-16'],
   ['S3', '#3', 'Técnica', 'Sonido, iluminación y pantallas: qué pedir, cómo analizar y comparar presupuestos, y cómo integrarlos en tu evento', '2027-02-23'],
-  ['S4', '#4', 'Equipo operativo', 'Roles claros y un equipo coordinado el día del evento', '2027-03-02']
+  ['S4', '#4', 'Equipo operativo', 'Que el evento no dependa solo de vos: roles claros y un equipo que responde', '2027-03-02']
 ];
 function crearSessions_(ss) {
   const sh = obtener_(ss, H.SES);
@@ -256,7 +256,7 @@ function crearTipos_(ss) {
       ['S1', '#1 Honorarios', 'Cómo calcular tus honorarios y tu ganancia real en cada evento', 'S1', 70000, 80000, 90000, '', true, false],
       ['S2', '#2 Running y timing', 'Aplicá el scrolling timing: el evento fluye, no se traba', 'S2', 50000, 60000, 70000, '', true, false],
       ['S3', '#3 Técnica', 'Sonido, iluminación y pantallas: qué pedir, cómo analizar y comparar presupuestos, y cómo integrarlos en tu evento', 'S3', 50000, 60000, 70000, '', true, false],
-      ['S4', '#4 Equipo operativo', 'Roles claros y un equipo coordinado el día del evento', 'S4', 50000, 60000, 70000, '', true, false]
+      ['S4', '#4 Equipo operativo', 'Que el evento no dependa solo de vos: roles claros y un equipo que responde', 'S4', 50000, 60000, 70000, '', true, false]
     ]);
   }
   const n = 15;
