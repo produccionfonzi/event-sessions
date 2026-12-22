@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261222b">
+<link rel="stylesheet" href="estilos.css?v=20261222c">
 </head>
 <body>
 <div class="luces"></div>
@@ -111,9 +111,10 @@
             <h3>Tu compra</h3>
             <div id="lineas"></div>
             <div class="total"><span>Total</span><b id="total">$0</b></div>
+            <p class="ahorro-tr" id="ahorroTr" hidden></p>
             <p class="nota" id="notaEtapa"></p>
             <div class="medios" id="medios" hidden>
-              <label class="medio"><input type="radio" name="medio" value="mp" checked><span><b>Mercado Pago</b><small>Tarjeta, débito o dinero en cuenta. Confirmación al instante.</small></span><em id="precioMp"></em></label>
+              <label class="medio"><input type="radio" name="medio" value="mp" checked><span><b>Mercado Pago</b><small>Tarjeta de crédito, débito o dinero en cuenta. Confirmación al instante.</small></span><em id="precioMp"></em></label>
               <label class="medio"><input type="radio" name="medio" value="transferencia"><span><b>Transferencia <i class="off" id="offTxt"></i></b><small>Te reservamos el lugar y te pasamos los datos. Se confirma cuando validamos el pago.</small></span><em id="precioTr"></em></label>
             </div>
             <label class="check" style="margin-top:16px"><input type="checkbox" id="acepta"><span id="condiciones"></span></label>
@@ -137,7 +138,7 @@
       <details><summary>¿Puedo comprar solo algunos encuentros?</summary><p>Sí. Cada encuentro se vende por separado hasta el día que se da. El pase completo incluye los cuatro y sale menos que comprarlos sueltos.</p></details>
       <details><summary>¿Qué material me llevo?</summary><p>Modelos de planillas, plantillas y checklists para aplicar directo en tus eventos. Te llegan por mail después de cada encuentro.</p></details>
       <details><summary>¿Puedo inscribir a alguien de mi equipo?</summary><p>Sí. En una misma compra podés sumar varias personas; a cada una le llega su propio link.</p></details>
-      <details><summary>¿Cómo pago?</summary><p>Con Mercado Pago: tarjeta de crédito o débito, dinero en cuenta o cuotas, según lo que tengas disponible. También podés pagar por transferencia con 10% de descuento: te reservamos el lugar y se confirma cuando validamos el pago.</p></details>
+      <details><summary>¿Cómo pago?</summary><p>Con Mercado Pago: tarjeta de crédito o débito, dinero en cuenta o cuotas, según lo que tengas disponible. También podés pagar por transferencia<span id="faqTr"> con 10% de descuento</span>: te reservamos el lugar y se confirma cuando validamos el pago.</p></details>
     </div>
   </div>
 </section>
@@ -155,8 +156,8 @@
   <button class="boton" id="continuar" type="button">Continuar →</button>
 </div>
 
-<script src="config.js?v=20261222b"></script>
-<script src="comun.js?v=20261222b"></script>
+<script src="config.js?v=20261222c"></script>
+<script src="comun.js?v=20261222c"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, ev = null, cant = {}, enviando = false;
@@ -258,11 +259,12 @@
     }
     var pases = ev.tipos.filter(function (t) { return t.destacado || t.incluye.length > 1; });
     var sueltas = ev.tipos.filter(function (t) { return pases.indexOf(t) < 0; });
-    var html = pases.map(function (t) {
+    faqTr();
+    var html = formasPago() + pases.map(function (t) {
       var ahorro = t.separado > t.precio ? t.separado - t.precio : 0;
       return '<div class="pase' + (cant[t.id] ? ' elegida' : '') + '" id="pase"><div><span class="sello">Más conveniente</span><h3>' + esc(t.nombre) + '</h3><p class="desc">' + esc(t.desc) + '</p>' +
         '<div class="lista">' + t.incluye.map(function (id) { var s = sesionDe(id); return s ? '<span>' + esc(s.num + ' ' + s.nombre) + ' · ' + esc(s.corta) + '</span>' : ''; }).join('') + '</div></div>' +
-        '<div class="lado">' + (t.separado ? '<div class="antes">' + F.plata(t.separado) + ' por separado</div>' : '') + '<div class="precio">' + F.plata(t.precio) + '</div>' +
+        '<div class="lado">' + (t.separado ? '<div class="antes">' + F.plata(t.separado) + ' por separado</div>' : '') + '<div class="precio">' + F.plata(t.precio) + '</div>' + conTr(t.precio) +
         (ahorro ? '<span class="ahorro">Ahorrás ' + F.plata(ahorro) + '</span>' : '') +
         (t.siguiente ? '<div class="sube">Después sube a ' + F.plata(t.siguiente) + '</div>' : '') +
         (t.pocos && t.disp ? '<div class="sube" style="color:var(--rojo);font-weight:700">¡Quedan ' + t.disp + ' lugares!</div>' : '') + contador(t) + '</div></div>';
@@ -272,7 +274,7 @@
       var s = t.incluye.length === 1 ? sesionDe(t.incluye[0]) : null;
       return '<div class="card' + (cant[t.id] ? ' elegida' : '') + '"><div class="num">' + esc(s ? s.num : '✦') + '</div><h3>' + esc(s ? s.nombre : t.nombre) + '</h3>' +
         (s ? '<div class="cuando">' + esc(F.cap(s.fecha)) + ' · ' + esc(s.hora) + ' h</div>' : '') + '<p class="desc">' + esc(t.desc) + '</p>' +
-        '<div class="precio">' + F.plata(t.precio) + '</div><div class="sube">' + (t.siguiente ? 'Después sube a ' + F.plata(t.siguiente) : '') + '</div>' +
+        '<div class="precio">' + F.plata(t.precio) + '</div>' + conTr(t.precio) + '<div class="sube">' + (t.siguiente ? 'Después sube a ' + F.plata(t.siguiente) : '') + '</div>' +
         (t.pocos && t.disp ? '<div class="quedan">¡Quedan ' + t.disp + ' lugares!</div>' : '') + contador(t) + '</div>';
     }).join('') + '</div>';
     $('productos').innerHTML = html;
@@ -326,6 +328,15 @@
   $('personas').addEventListener('change', function (e) {
     if (e.target.hasAttribute('data-yo')) e.target.closest('.persona').querySelector('.campos').hidden = e.target.checked;
   });
+  function precioTr(p) { return ev.transferencia && ev.transferencia.desc > 0 ? Math.round(p * (1 - ev.transferencia.desc / 100)) : 0; }
+  function conTr(p) { var x = precioTr(p); return x ? '<div class="con-tr"><b>' + F.plata(x) + '</b> por transferencia</div>' : ''; }
+  function faqTr() { var f = $('faqTr'); if (f && ev.transferencia) f.textContent = ev.transferencia.desc > 0 ? ' con ' + ev.transferencia.desc + '% de descuento' : ''; }
+  function formasPago() {
+    var tr = ev.transferencia, d = tr && tr.desc > 0 ? tr.desc : 0, h = '';
+    if (ev.mp) h += '<div class="fp"><span class="fp-ic">💳</span><div><b>Mercado Pago</b><small>Tarjeta de crédito, débito o dinero en cuenta</small></div></div>';
+    if (tr) h += '<div class="fp fp-tr"><span class="fp-ic">🏦</span><div><b>Transferencia' + (d ? ' <i class="off">' + d + '% OFF</i>' : '') + '</b><small>' + (d ? 'Pagás ' + d + '% menos que el precio de lista' : 'Te pasamos los datos al reservar') + '</small></div></div>';
+    return h ? '<div class="formas-pago"><p class="fp-tit">Formas de pago</p><div class="fp-lista">' + h + '</div></div>' : '';
+  }
   function medio() { var r = document.querySelector('input[name="medio"]:checked'); return r ? r.value : 'mp'; }
   function totalFinal() { var t = totalPlata(); return medio() === 'transferencia' && ev.transferencia ? Math.round(t * (1 - ev.transferencia.desc / 100)) : t; }
   $('medios').addEventListener('change', function () { pintarResumen(); });
@@ -342,8 +353,10 @@
     $('lineas').innerHTML = ev.tipos.filter(function (t) { return cant[t.id]; }).map(function (t) {
       return '<div class="linea"><span>' + cant[t.id] + ' × ' + esc(t.nombre) + '</span><span>' + F.plata(t.precio * cant[t.id]) + '</span></div>';
     }).join('');
-    var esTr = medio() === 'transferencia';
-    $('total').innerHTML = (esTr && ev.transferencia ? '<s style="color:var(--tenue);font-size:16px;font-weight:600;margin-right:8px">' + F.plata(totalPlata()) + '</s>' : '') + F.plata(totalFinal());
+    var esTr = medio() === 'transferencia', dto = esTr && ev.transferencia ? totalPlata() - totalFinal() : 0;
+    if (dto > 0) $('lineas').innerHTML += '<div class="linea dto"><span>' + ev.transferencia.desc + '% off por transferencia</span><span>−' + F.plata(dto) + '</span></div>';
+    $('total').innerHTML = (dto > 0 ? '<s style="color:var(--tenue);font-size:16px;font-weight:600;margin-right:8px">' + F.plata(totalPlata()) + '</s>' : '') + F.plata(totalFinal());
+    $('ahorroTr').hidden = !(dto > 0); $('ahorroTr').textContent = dto > 0 ? 'Ahorrás ' + F.plata(dto) + ' pagando por transferencia' : '';
     $('notaEtapa').textContent = 'Precio de ' + ev.etapa.nombre.toLowerCase() + '. ' + (esTr ? 'Tu lugar queda reservado hasta que validemos la transferencia.' : 'Tenés unos minutos para pagar: el lugar queda reservado mientras tanto.');
     $('pagar').textContent = esTr ? 'Reservar y ver los datos' : 'Ir a pagar';
     $('mpNota').hidden = esTr;

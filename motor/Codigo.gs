@@ -11,7 +11,7 @@
  * NUNCA "Nueva implementación" (cambiaría la URL del API).
  */
 
-const VERSION = '1.5.0';
+const VERSION = '1.5.1';
 const TZ = 'America/Argentina/Buenos_Aires';
 const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar', ING: 'Ingresos' };
 const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'ING', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
@@ -593,7 +593,7 @@ function apiCrearOrden_(p) {
     const e = etapa_(aj, ahora), etNom = infoEtapas_(aj)[e].nombre;
     const vence = new Date(ahora + aj.RESERVA_MIN * 60000), id = (transf ? 'T-' : 'O-') + azar_(8), clave = azar_(16);
     const sh = hoja_(H.ORD), fila = ultimaFila_(sh, OC.ID) + 1; tamano_(sh, fila + 20, ONC);
-    sh.getRange(fila, 1, 1, ONC).setValues([[id, new Date(ahora), transf ? EST.VALIDAR : EST.PEND, nombre, mail, dni, tel, det + (transf ? ' (transferencia −' + transfDesc_(aj) + '%)' : ''), items.map(x => x.t + ':' + x.q).join(';'), JSON.stringify(asist),
+    sh.getRange(fila, 1, 1, ONC).setValues([[id, new Date(ahora), transf ? EST.VALIDAR : EST.PEND, nombre, mail, dni, tel, det + (transf ? ' (transferencia −' + transfDesc_(aj) + '% sobre ' + plata_(lista) + ')' : ''), items.map(x => x.t + ':' + x.q).join(';'), JSON.stringify(asist),
       total, etNom, transf ? '' : vence, '', '', '', '', clave, fac.iva, fac.razon, fac.doc ? cuitFmt_(fac.doc) : '', fac.domicilio, transf ? 'Pago por transferencia: esperando el comprobante' : '']]);
     orden = { id: id, clave: clave, total: total, items: items, nombre: nombre, mail: mail, vence: vence };
     SpreadsheetApp.flush();
@@ -825,22 +825,28 @@ function precioUnit_(o, it, t) {
 // ───────────────────────── TRANSFERENCIAS ─────────────────────────
 function transfOn_(aj) { return aj.TRANSF_ON === true && !!(String(aj.TRANSF_ALIAS || '').trim() || soloDig_(aj.TRANSF_CBU).length >= 22); }
 function transfDesc_(aj) { return Math.max(0, Math.min(50, num_(aj.TRANSF_DESC))); }
+/** Precio de lista de una orden por transferencia (queda anotado en el detalle; en órdenes viejas se recalcula). */
+function listaTransf_(o, d) {
+  const m = String(o.detalle || '').match(/sobre \$\s?([\d.]+)/);
+  if (m) return Number(m[1].replace(/\./g, ''));
+  return d > 0 && d < 100 ? Math.round(o.total / (1 - d / 100)) : o.total;
+}
 function datosTransf_(aj, o) {
   const dest = String(aj.TRANSF_COMPROBANTE || '').trim(), wa = /@/.test(dest) ? '' : soloDig_(dest) || soloDig_(aj.WHATSAPP);
   return { alias: String(aj.TRANSF_ALIAS || '').trim(), cbu: soloDig_(aj.TRANSF_CBU), titular: String(aj.TRANSF_TITULAR || '').trim(), banco: String(aj.TRANSF_BANCO || '').trim(),
-    total: o.total, desc: transfDesc_(aj), whatsapp: wa, mail: /@/.test(dest) ? dest : (mailOk_(aj.RESPONDER_A) ? aj.RESPONDER_A : ''),
+    total: o.total, desc: transfDesc_(aj), lista: listaTransf_(o, transfDesc_(aj)), whatsapp: wa, mail: /@/.test(dest) ? dest : (mailOk_(aj.RESPONDER_A) ? aj.RESPONDER_A : ''),
     mensaje: 'Hola! Te mando el comprobante de mi transferencia para Event Sessions. Orden ' + o.id + ' · ' + o.nombre + ' · ' + plata_(o.total) };
 }
 function cajaTransf_(d) {
   const fila = (k, v) => v ? '<tr><td style="padding:6px 0;color:#5D6673;font-size:13px;width:90px">' + k + '</td><td style="padding:6px 0;font-weight:bold;font-size:15px">' + esc_(v) + '</td></tr>' : '';
   return '<div style="background:#F4F6F1;border-radius:12px;padding:16px 18px;margin:14px 0"><table style="width:100%;border-collapse:collapse">' +
-    fila('Total', plata_(d.total)) + fila('Alias', d.alias) + fila('CBU/CVU', d.cbu) + fila('Titular', d.titular) + fila('Banco', d.banco) + '</table></div>';
+    (d.lista > d.total ? fila('Precio de lista', plata_(d.lista)) + fila(d.desc + '% off', '−' + plata_(d.lista - d.total)) : '') + fila(d.lista > d.total ? 'Total a transferir' : 'Total', plata_(d.total)) + fila('Alias', d.alias) + fila('CBU/CVU', d.cbu) + fila('Titular', d.titular) + fila('Banco', d.banco) + '</table></div>';
 }
 function mailTransferencia_(id) {
   const o = buscarOrden_(id), aj = ajustes_(), d = datosTransf_(aj, o);
   const envio = d.whatsapp ? boton_('Mandar el comprobante por WhatsApp', 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(d.mensaje)) : (d.mail ? '<p>Mandá el comprobante a <b>' + esc_(d.mail) + '</b> o respondé este mail con la captura.</p>' : '<p>Respondé este mail con la captura del comprobante.</p>');
   const c = '<p style="margin:0 0 6px;font-size:20px"><b>¡Tu lugar está reservado, ' + esc_(String(o.nombre).split(' ')[0]) + '!</b></p>' +
-    '<p style="margin:0">Para terminar la inscripción, transferí <b>' + plata_(o.total) + '</b> (ya tiene el ' + d.desc + '% de descuento) a esta cuenta:</p>' + cajaTransf_(d) +
+    '<p style="margin:0">Para terminar la inscripción, transferí <b>' + plata_(o.total) + '</b> a esta cuenta. ' + (d.lista > d.total ? 'Ya tiene aplicado el ' + d.desc + '% off por transferencia: ahorrás <b>' + plata_(d.lista - d.total) + '</b>.' : '') + '</p>' + cajaTransf_(d) +
     '<p style="margin:0">Después mandanos el comprobante. Cuando lo validemos te llega la confirmación con tus encuentros y los links de Meet.</p>' + envio +
     '<p style="margin:16px 0 0;font-size:13px;color:#5D6673">Orden ' + esc_(o.id) + ' · ' + esc_(o.detalle) + '</p>' + (linkOrden_(aj, o) ? '<p style="font-size:13px"><a href="' + esc_(linkOrden_(aj, o)) + '" style="color:#3E5A00">Ver los datos de nuevo</a></p>' : '');
   enviarMail_(o.mail, 'Reservamos tu lugar · falta la transferencia · ' + aj.EVENTO, plantilla_(aj, 'PAGO POR TRANSFERENCIA', c));

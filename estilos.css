@@ -206,6 +206,20 @@ section { padding: 34px 0; }
 .resumen .nota { font-size: 13px; color: var(--tenue); margin-top: 6px; }
 .resumen .boton { width: 100%; margin-top: 18px; white-space: normal; line-height: 1.25; }
 .medios { display: grid; gap: 8px; margin-top: 16px; }
+.formas-pago { margin: 0 0 22px; }
+.fp-tit { margin: 0 0 8px; font-size: 12px; letter-spacing: 1.5px; font-weight: 800; text-transform: uppercase; color: var(--tenue); }
+.fp-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fp { display: flex; gap: 12px; align-items: center; border: 1px solid var(--borde2); border-radius: 14px; padding: 12px 14px; background: var(--panel); min-width: 0; }
+.fp-ic { font-size: 22px; line-height: 1; }
+.fp b { display: block; font-size: 15px; }
+.fp small { display: block; color: var(--tenue); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+.fp-tr { border-color: var(--lima); background: var(--limaT); }
+.fp .off { font-style: normal; background: var(--lima); color: var(--negro); font-size: 11px; padding: 2px 7px; border-radius: 10px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.con-tr { margin-top: 4px; font-size: 14px; color: var(--suave); }
+.con-tr b { color: var(--lima); font-weight: 800; }
+.linea.dto span:last-child { color: var(--lima); font-weight: 700; }
+.linea.dto span:first-child { color: var(--lima); }
+.ahorro-tr { margin: 6px 0 0; text-align: right; color: var(--lima); font-weight: 700; font-size: 14px; }
 .medio { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: start; border: 1px solid var(--borde2); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, background .15s; }
 .medio:has(input:checked) { border-color: var(--lima); background: var(--limaT); }
 .medio input { width: 18px; height: 18px; accent-color: var(--lima); margin: 2px 0 0; }
@@ -290,6 +304,7 @@ footer .marca-mini { font-size: 26px; }
   .boton { padding: 14px 20px; }
   .caja { padding: 18px; }
   .medio { grid-template-columns: 20px 1fr; }
+  .fp-lista { grid-template-columns: 1fr; gap: 8px; } .fp { padding: 10px 12px; }
   .medio em { grid-column: 2; font-size: 17px; }
   .hero-card .rotulo, .rotulo { letter-spacing: 2px; }
   .cupos-aviso { letter-spacing: 1px; font-size: 12px; }
@@ -299,3 +314,12 @@ footer .marca-mini { font-size: 26px; }
 }
 @media (max-width: 380px) { .largo-cupos { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Descuento por transferencia aplicado (confirmación) */
+.dto-tr { border: 1px solid var(--lima); background: var(--limaT); border-radius: 16px; padding: 14px 16px; margin: 0 0 22px; }
+.dto-tr > div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 5px 0; font-size: 15px; }
+.dto-tr s { color: var(--tenue); font-weight: 600; white-space: nowrap; }
+.dto-tr .ok { color: var(--lima); } .dto-tr .ok b { white-space: nowrap; }
+.dto-tr .fin { border-top: 1px solid var(--borde2); margin-top: 4px; padding-top: 9px; }
+.dto-tr .fin b { font-size: 22px; white-space: nowrap; }
+.dto-tr p { margin: 6px 0 0; font-size: 13px; color: var(--suave); }
