@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261222g">
+<link rel="stylesheet" href="estilos.css?v=20261222h">
 </head>
 <body>
 <div class="luces"></div>
@@ -32,7 +32,7 @@
     <div>
       <p class="vivo"><span class="rec"></span>Online y en vivo</p>
       <h1 class="titulo"><span>EVENT</span><span class="l2">SESSIONS<i>.</i></span></h1>
-      <p class="por">POR <span id="por">ADRIANA FONZI</span></p>
+      <p class="por"><span class="por-de">por</span><span id="por">Adriana Fonzi</span></p>
       <p class="bajada" id="bajada">Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.</p>
       <div class="pills"><span class="pill lima">Desde febrero</span><span class="pill" id="horarioPill">Martes 18 a 21 h</span><span class="pill rojo"><span class="latido"></span>Cupos limitados</span></div>
       <a class="cta-hero" href="#pase">Quiero las 4 Sessions <span aria-hidden="true">→</span></a>
@@ -160,8 +160,8 @@
   <button class="boton" id="continuar" type="button">Continuar →</button>
 </div>
 
-<script src="config.js?v=20261222g"></script>
-<script src="comun.js?v=20261222g"></script>
+<script src="config.js?v=20261222h"></script>
+<script src="comun.js?v=20261222h"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, ev = null, cant = {}, enviando = false;
@@ -204,7 +204,7 @@
     var e = ev.evento;
     $('prueba').hidden = !e.prueba;
     $('bajada').textContent = e.bajada || $('bajada').textContent;
-    $('por').textContent = String(e.por || '').toUpperCase();
+    $('por').textContent = String(e.por || '').trim().toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); });
     if (e.horario) $('horarioPill').textContent = e.horario.replace(/^Martes de /i, 'Martes ');
     $('contacto').innerHTML = F.contacto(e);
     // Chip de etapa
