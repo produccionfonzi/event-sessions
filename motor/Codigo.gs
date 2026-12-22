@@ -1,6 +1,6 @@
 /**
  * EVENT SESSIONS · TICKETERA — inscripciones con Mercado Pago, mails y recordatorios con el link de Meet
- * Versión 1.4.0 · cobro con la API de Orders de Mercado Pago (Checkout Pro) · v1.3.0: todo se maneja desde la consola web (ajustes, Mercado Pago, Sessions, inscriptos, altas, facturación) · v1.2.0: pago por transferencia con descuento y validación desde la consola · v1.1.0: consola web para cargar los links de Meet (se mandan solos) · recordatorio el día anterior a las 19 h · basada en el motor de Fonzi Entradas (v1.20.7), simplificado para encuentros online.
+ * Versión 1.5.0 · botón personal para entrar a cada Session y lista de ingresos en la consola · v1.4.0: cobro con la API de Orders de Mercado Pago (Checkout Pro) · v1.3.0: todo se maneja desde la consola web (ajustes, Mercado Pago, Sessions, inscriptos, altas, facturación) · v1.2.0: pago por transferencia con descuento y validación desde la consola · v1.1.0: consola web para cargar los links de Meet (se mandan solos) · recordatorio el día anterior a las 19 h · basada en el motor de Fonzi Entradas (v1.20.7), simplificado para encuentros online.
  *
  * Esta planilla es el "motor": guarda las Sessions, lo que se vende, las órdenes y los inscriptos,
  * habla con Mercado Pago y manda los mails. La tienda (index.html) y la página de la compra (orden.html)
@@ -11,10 +11,12 @@
  * NUNCA "Nueva implementación" (cambiaría la URL del API).
  */
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const TZ = 'America/Argentina/Buenos_Aires';
-const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar' };
-const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
+const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar', ING: 'Ingresos' };
+const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'ING', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
+const GC = { FECHA: 1, SES: 2, COD: 3, NOMBRE: 4, MAIL: 5, TEL: 6, ORDEN: 7, ORIGEN: 8 };
+const GNC = 8;
 const F0 = 4; // primera fila de datos en todas las pestañas
 
 // Ajustes: [clave, etiqueta, valor inicial]
@@ -165,7 +167,7 @@ function instalar() {
   ss.setSpreadsheetTimeZone(TZ);
   props_().setProperty('SS_ID', ss.getId());
   crearAjustes_(ss); crearSessions_(ss); crearTipos_(ss); crearOrdenes_(ss); crearInscriptos_(ss);
-  crearListas_(ss); crearManuales_(ss); crearFacturar_(ss); crearPanel_(ss); crearAyuda_(ss);
+  crearIngresos_(ss); crearListas_(ss); crearManuales_(ss); crearFacturar_(ss); crearPanel_(ss); crearAyuda_(ss);
   ORDEN_HOJAS.forEach((k, i) => { const sh = ss.getSheetByName(H[k]); if (sh) { ss.setActiveSheet(sh); ss.moveActiveSheet(i + 1); } });
   ss.getSheets().forEach(sh => { if (/^(Hoja|Sheet)\s?1$/.test(sh.getName()) && sh.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(sh); });
   guardarApi_();
@@ -294,6 +296,13 @@ function crearInscriptos_(ss) {
   sh.setConditionalFormatRules([regla_(r, IE.VAL, C.verde, C.verdeTxt), regla_(r, IE.ANUL, C.rojo, C.rojoTxt)]);
   sh.getRange(F0, IC.PRECIO, n, 1).setNumberFormat('$ #,##0');
   sh.getRange(F0, IC.EMITIDA, n, 1).setNumberFormat('dd/mm hh:mm');
+}
+
+function crearIngresos_(ss) {
+  const sh = obtener_(ss, H.ING);
+  titulo_(sh, '🚪 Ingresos', 'Se llena sola: una fila cada vez que alguien toca su botón personal para entrar a una Session (o lo marcás presente desde la consola).', GNC);
+  cabecera_(sh, ['Fecha y hora', 'Session', 'Código', 'Nombre', 'Mail', 'Teléfono', 'Orden', 'Origen'], [130, 160, 95, 180, 210, 120, 95, 90]);
+  sh.getRange(F0, GC.FECHA, Math.max(sh.getMaxRows() - F0 + 1, 100), 1).setNumberFormat('dd/mm hh:mm:ss');
 }
 
 function crearListas_(ss) {
@@ -492,6 +501,8 @@ function rutear_(a, p) {
     case 'orden': return apiCrearOrden_(p);
     case 'estado': return apiEstado_(p);
     case 'consola': return apiConsola_(p);
+    case 'entrada': return apiEntrada_(p);
+    case 'ingreso': return apiIngreso_(p);
     case 'ping': return { version: VERSION, hora: Date.now() };
     default: throw new Error('Acción desconocida');
   }
@@ -944,6 +955,56 @@ function plantilla_(aj, etiqueta, cuerpo) {
     ((wa || ig) ? '<br>¿Dudas? ' + (wa ? '<a href="https://wa.me/' + wa + '" style="color:#3E5A00">WhatsApp</a>' : '') + (wa && ig ? ' · ' : '') + (ig ? '<a href="https://instagram.com/' + esc_(ig) + '" style="color:#3E5A00">@' + esc_(ig) + '</a>' : '') : '') +
     '</div></div></div>';
 }
+// ── Botón personal para entrar a cada Session ──
+function secretoEntrada_() {
+  let k = props_().getProperty('ENTRADA_SECRETO');
+  if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); props_().setProperty('ENTRADA_SECRETO', k); }
+  return k;
+}
+function firmaEntrada_(cod, sid) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(String(cod) + '|' + String(sid), secretoEntrada_())).replace(/[=_-]/g, '').slice(0, 14);
+}
+/** Link del botón personal: lleva nombre y Meet en la URL para que ande aunque la planilla no responda. */
+function linkEntrada_(aj, x, s) {
+  if (!aj.SITIO) return s.meet;
+  return aj.SITIO + '/entrar.html?c=' + encodeURIComponent(x.cod) + '&s=' + encodeURIComponent(s.id) + '&k=' + firmaEntrada_(x.cod, s.id) +
+    '&n=' + encodeURIComponent(x.nombre) + (s.meet ? '&m=' + encodeURIComponent(s.meet) : '');
+}
+function botonesEntrada_(aj, lista, s) {
+  if (lista.length === 1) return boton_('Entrar a la Session', linkEntrada_(aj, lista[0], s));
+  return lista.map(x => boton_('Entrar como ' + x.nombre, linkEntrada_(aj, x, s))).join('');
+}
+function entradaValida_(p) {
+  const cod = String(p.c || '').toUpperCase(), sid = String(p.s || '').toUpperCase();
+  if (!cod || !sid || String(p.k || '') !== firmaEntrada_(cod, sid)) throw new Error('Ese link no es válido. Usá el botón del último mail que te mandamos.');
+  const x = leer_(H.INS, INC).v.map(filaIns_).find(i => i.cod === cod);
+  const s = sessions_().find(i => i.id === sid);
+  if (!x || !s || x.estado !== IE.VAL || x.sessions.indexOf(sid) < 0) throw new Error('No encontramos tu inscripción a esta Session. Escribinos y lo resolvemos.');
+  return { x, s };
+}
+function apiEntrada_(p) {
+  const { x, s } = entradaValida_(p);
+  return { nombre: x.nombre, session: { id: s.id, num: s.num, nombre: s.nombre, fecha: cap_(fechaLarga_(s.dia)), hora: s.hora, inicio: s.inicio ? s.inicio.getTime() : null }, meet: s.meet || '', evento: eventoPublico_(ajustes_()) };
+}
+function apiIngreso_(p) {
+  const { x, s } = entradaValida_(p);
+  registrarIngreso_(x, s, 'Botón');
+  return { meet: s.meet || '' };
+}
+function registrarIngreso_(x, s, origen) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = hoja_(H.ING), f = ultimaFila_(sh, GC.FECHA) + 1; tamano_(sh, f + 20, GNC);
+    sh.getRange(f, 1, 1, GNC).setValues([[new Date(), s.num + ' ' + s.nombre, x.cod, x.nombre, x.mail, x.tel || '', x.orden, origen]]);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+}
+function ingresos_() {
+  const ses = {}; sessions_().forEach(s => ses[s.num + ' ' + s.nombre] = s.id);
+  return leer_(H.ING, GNC).v.filter(r => r[GC.COD - 1] && r[GC.FECHA - 1] instanceof Date)
+    .map(r => ({ s: ses[r[GC.SES - 1]] || String(r[GC.SES - 1]), cod: r[GC.COD - 1], t: r[GC.FECHA - 1].getTime(), origen: r[GC.ORIGEN - 1] }));
+}
+
 function boton_(txt, url) { return '<div style="margin-top:20px"><a href="' + esc_(url) + '" style="display:inline-block;background:#D4F53C;color:#0A0F14;text-decoration:none;padding:13px 24px;border-radius:30px;font-weight:bold">' + esc_(txt) + '</a></div>'; }
 function filaSession_(s, extra) {
   return '<tr><td style="padding:10px 0;border-bottom:1px solid #EEF0EA;vertical-align:top;width:46px;font-family:Georgia,serif;font-style:italic;font-size:22px;color:#7E9A10;font-weight:bold">' + esc_(s.num) + '</td>' +
@@ -959,9 +1020,10 @@ function enviarMailsOrden_(ordenId) {
   const aj = ajustes_(), ins = inscriptosDeOrden_(o.id).filter(x => x.estado === IE.VAL);
   if (!ins.length) throw new Error('La orden no tiene inscriptos válidos.');
   const ses = {}; sessions_().forEach(s => ses[s.id] = s);
-  const porMail = {}; ins.forEach(x => { (porMail[x.mail] = porMail[x.mail] || { nombre: x.nombre, sesiones: {}, tipos: [] }); x.sessions.forEach(s => porMail[x.mail].sesiones[s] = 1); porMail[x.mail].tipos.push(x.tipo); });
-  const conLink = s => (s.meet && s.inicio && s.inicio.getTime() > Date.now() && props_().getProperty('linkEnviado_' + s.id) === s.meet) ? '<br><a href="' + esc_(s.meet) + '" style="color:#3E5A00;font-size:13px;font-weight:bold">Entrar a Google Meet →</a>' : '';
-  const tablaDe = ids => '<table style="width:100%;border-collapse:collapse;margin:8px 0 4px">' + Object.keys(ids).map(id => ses[id]).filter(Boolean).sort((a, b) => (a.inicio || 0) - (b.inicio || 0)).map(s => filaSession_(s, conLink(s))).join('') + '</table>';
+  const porMail = {}; ins.forEach(x => { (porMail[x.mail] = porMail[x.mail] || { nombre: x.nombre, sesiones: {}, tipos: [] }); x.sessions.forEach(s => (porMail[x.mail].sesiones[s] = porMail[x.mail].sesiones[s] || []).push(x)); porMail[x.mail].tipos.push(x.tipo); });
+  const conLink = (s, lista) => (s.meet && s.inicio && s.inicio.getTime() > Date.now() && props_().getProperty('linkEnviado_' + s.id) === s.meet) ?
+    lista.map(x => '<br><a href="' + esc_(linkEntrada_(aj, x, s)) + '" style="color:#3E5A00;font-size:13px;font-weight:bold">' + (lista.length > 1 ? 'Entrar como ' + esc_(x.nombre) : 'Entrar a la Session') + ' →</a>').join('') : '';
+  const tablaDe = ids => '<table style="width:100%;border-collapse:collapse;margin:8px 0 4px">' + Object.keys(ids).map(id => ses[id]).filter(Boolean).sort((a, b) => (a.inicio || 0) - (b.inicio || 0)).map(s => filaSession_(s, conLink(s, ids[s.id]))).join('') + '</table>';
   const meet = '<div style="background:#F4F6F1;border-left:4px solid #D4F53C;padding:12px 14px;border-radius:8px;margin-top:16px;font-size:14px"><b>¿Y el link?</b> Te llega por mail apenas esté listo, y te lo recordamos el día anterior a cada encuentro a las ' + esc_(aj.RECORD_HORA || 19) + ' h. Agendá los martes de 18 a 21 h 😉</div>';
   const link = linkOrden_(aj, o);
   // Quien compró
@@ -997,15 +1059,15 @@ function mailAvisoVenta_(ordenId) {
 function mandarLink_(s, cual) {
   const aj = ajustes_();
   if (!s.meet) throw new Error('Falta el link de Meet de ' + s.num + ' ' + s.nombre + ' en la pestaña Sessions.');
-  const destinos = {}; leer_(H.INS, INC).v.map(filaIns_).filter(x => x.estado === IE.VAL && x.sessions.indexOf(s.id) >= 0).forEach(x => destinos[x.mail] = x.nombre);
+  const destinos = {}, lista = {}; leer_(H.INS, INC).v.map(filaIns_).filter(x => x.estado === IE.VAL && x.sessions.indexOf(s.id) >= 0).forEach(x => { destinos[x.mail] = destinos[x.mail] || x.nombre; (lista[x.mail] = lista[x.mail] || []).push(x); });
   const mails = Object.keys(destinos);
   const cuando = cual === 'hoy' ? 'Hoy a las ' + s.hora + ' h arrancamos. Te dejamos el link para entrar:' : cual === 'dia' ? 'Mañana a las ' + s.hora + ' h nos vemos. Guardate el link para entrar:'
     : cual === 'cambio' ? 'Cambió el link del encuentro. Usá este nuevo (el anterior ya no sirve):' : 'Ya está el link para entrar al encuentro. Guardalo, y el día anterior te lo recordamos:';
   mails.forEach(m => {
     const c = '<p style="margin:0 0 4px;font-size:20px"><b>¡Hola, ' + esc_(String(destinos[m]).split(' ')[0]) + '!</b></p><p style="margin:0 0 8px">' + esc_(cuando) + '</p>' +
       '<table style="width:100%;border-collapse:collapse;margin:8px 0">' + filaSession_(s, s.bajada ? '<br><span style="font-size:13px;color:#5D6673">' + esc_(s.bajada) + '</span>' : '') + '</table>' +
-      boton_('Entrar a Google Meet', s.meet) +
-      '<p style="font-size:13px;color:#5D6673;margin-top:14px">Link: <a href="' + esc_(s.meet) + '" style="color:#3E5A00">' + esc_(s.meet) + '</a><br>Te recomendamos entrar 5 minutos antes, con cámara y algo para anotar. Hay un break de 15 minutos.</p>';
+      botonesEntrada_(aj, lista[m], s) +
+      '<p style="font-size:13px;color:#5D6673;margin-top:14px">Entrá siempre con ' + (lista[m].length > 1 ? 'el botón de cada persona' : 'este botón') + ': así sabemos que sos vos y te dejamos pasar más rápido. Es personal, no lo compartas.<br>Te recomendamos entrar 5 minutos antes, con cámara y algo para anotar. Hay un break de 15 minutos.</p>';
     enviarMail_(m, (cual === 'hoy' ? 'Hoy ' + s.hora + ' h · ' : cual === 'dia' ? 'Mañana · ' : cual === 'cambio' ? 'Nuevo link · ' : 'Tu link · ') + s.num + ' ' + s.nombre + ' · ' + cap_(fechaLarga_(s.dia)), plantilla_(aj, s.num + ' · ' + s.nombre.toUpperCase(), c));
   });
   return mails.length;
@@ -1187,6 +1249,7 @@ function apiConsola_(p) {
   if (p.op === 'rechazar') { const o = rechazarTransferencia_(String(p.id || ''), String(p.motivo || '').trim()); msg = 'Rechazada. Se liberó el lugar y le avisamos a ' + o.nombre + '.'; }
   if (p.op === 'precios') msg = guardarPrecios_(p);
   if (p.op === 'ajustes') msg = guardarAjustes_(p.valores || {});
+  if (p.op === 'presente') { const x = leer_(H.INS, INC).v.map(filaIns_).find(i => i.cod === String(p.cod || '')), s = sessions_().find(i => i.id === String(p.s || '')); if (!x || !s) throw new Error('No encontré esa inscripción.'); registrarIngreso_(x, s, 'Manual'); msg = x.nombre + ' marcado/a presente ✓'; }
   if (p.op === 'token') msg = guardarToken_(String(p.token || '').trim(), p.prueba === true);
   if (p.op === 'venta') { ajuste_('VENTA_ABIERTA', p.abierta === true); borrarCacheEvento_(); msg = p.abierta === true ? 'Venta abierta ✓' : 'Venta cerrada.'; }
   if (p.op === 'sesion') msg = guardarSesion_(p);
@@ -1228,6 +1291,7 @@ function apiConsola_(p) {
     inscriptos: leer_(H.INS, INC).v.map(filaIns_).filter(x => x.cod).reverse().map(x => ({ cod: x.cod, orden: x.orden, tipo: x.tipo, tipoId: x.tipoId, sessions: x.sessions, nombre: x.nombre, mail: x.mail, tel: x.tel, precio: x.precio, estado: x.estado })),
     facturar: leer_(H.FAC, FNC).v.filter(r => r[FC.ORDEN - 1]).reverse().map(r => ({ orden: r[FC.ORDEN - 1], fecha: r[FC.FECHA - 1] instanceof Date ? r[FC.FECHA - 1].getTime() : null, iva: r[FC.IVA - 1], razon: r[FC.RAZON - 1], doc: String(r[FC.DOC - 1] || ''),
       domicilio: r[FC.DOMICILIO - 1], detalle: r[FC.DETALLE - 1], total: num_(r[FC.TOTAL - 1]), mail: r[FC.MAIL - 1], facturada: r[FC.FACTURADA - 1] === true, nro: String(r[FC.NRO - 1] || '') })),
+    ingresos: ingresos_(),
     sesionesFull: sessions_().map(s => ({ id: s.id, dia: s.dia, hora: s.hora, cupo: s.cupo, material: s.material })),
     precios: tiposTodos_().map(t => ({ id: t.id, nombre: t.nombre, p: t.precios, activo: t.activo })),
     etapas: { nombres: infoEtapas_(aj).map(x => x.nombre), actual: etapa_(aj, ahora), e1: diaTxt_(aj.ETAPA1_HASTA), e2: diaTxt_(aj.ETAPA2_HASTA) }, desc: transfDesc_(aj), transfOn: transfOn_(aj),

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar a la Session · Event Sessions</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B0F13">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=3">
+<style>
+  .entrada { max-width: 520px; margin: 0 auto; padding: 34px 0 60px; }
+  .entrada .ses { color: var(--suave); font-size: 15px; margin: 0 0 4px; }
+  .entrada .ses b { color: var(--lima); font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 22px; margin-right: 6px; }
+  .entrada h1 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(40px, 11vw, 56px); line-height: 1; margin: 6px 0 22px; letter-spacing: -1px; }
+  .entrada h1 em { color: var(--lima); }
+  .nombre-caja { background: var(--panel); border: 1px solid var(--borde2); border-radius: 20px; padding: 20px; }
+  .nombre-caja small { display: block; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--tenue); font-weight: 800; }
+  .nombre-caja .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+  .nombre-caja .n { font-size: 26px; font-weight: 800; line-height: 1.15; word-break: break-word; }
+  .nombre-caja button { flex: none; border: 1px solid var(--borde2); background: transparent; color: var(--texto); border-radius: 30px; padding: 8px 14px; font-weight: 700; font-family: inherit; font-size: 13px; cursor: pointer; }
+  .nombre-caja p { margin: 12px 0 0; color: var(--suave); font-size: 14px; line-height: 1.5; }
+  .pasar { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 18px; border: 0; border-radius: 40px; background: var(--lima); color: var(--negro); font-weight: 800; font-size: 18px; padding: 18px; cursor: pointer; font-family: inherit; text-decoration: none; }
+  .pasar[disabled] { opacity: .6; }
+  .nota { color: var(--tenue); font-size: 13.5px; text-align: center; margin: 14px 0 0; line-height: 1.5; }
+  .aviso-e { background: var(--panel); border: 1px dashed var(--borde2); border-radius: 16px; padding: 18px; color: var(--suave); margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="luces"></div>
+<div id="prueba" class="prueba" hidden>MODO PRUEBA</div>
+<div class="franja"><div class="envoltura"><a class="marca-mini" href="./">Event <b>Sessions.</b></a></div></div>
+
+<main class="envoltura">
+  <div class="entrada" id="contenido"></div>
+</main>
+
+<footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span><span id="contacto"></span></div></footer>
+
+<script src="config.js?v=3"></script>
+<script src="comun.js?v=3"></script>
+<script>
+(function () {
+  var $ = F.$, esc = F.esc;
+  var q = { c: F.param('c') || '', s: F.param('s') || '', k: F.param('k') || '' };
+  var nombre = F.param('n') || '', meet = limpio(F.param('m')), info = null, error = '';
+
+  function limpio(u) { u = String(u || '').trim(); return /^https:\/\/(meet\.google\.com|[\w.-]*zoom\.us)\/[\w\-/?=&.]+$/.test(u) ? u : ''; }
+
+  function pintar() {
+    var s = info && info.session;
+    var h = '';
+    if (s) h += '<p class="ses"><b>' + esc(s.num) + '</b>' + esc(s.nombre) + ' · ' + esc(s.fecha) + ' · <span style="white-space:nowrap">' + esc(s.hora) + ' h</span></p>';
+    h += '<h1>Entrá a la <em>Session.</em></h1>';
+    if (error) { $('contenido').innerHTML = h + '<div class="aviso-e">' + esc(error) + '</div>'; return; }
+    h += '<div class="nombre-caja"><small>Entrá con este nombre</small><div class="fila"><span class="n" id="nom">' + esc(nombre || '—') + '</span>' +
+      (nombre ? '<button type="button" id="copiar">Copiar</button>' : '') + '</div>' +
+      '<p>Si Meet te pide un nombre, escribí exactamente este. Si entrás con tu cuenta de Google y aparece otro, no pasa nada: con este botón ya sabemos que sos vos y te dejamos pasar.</p></div>';
+    if (meet) h += '<button class="pasar" id="pasar" type="button">Pasar a Google Meet <span aria-hidden="true">→</span></button>' +
+      '<p class="nota">Este botón es personal: no lo compartas. Entrá 5 minutos antes, con cámara y algo para anotar.</p>';
+    else h += '<div class="aviso-e">El link de Meet todavía no está cargado. Te llega por mail apenas esté listo.</div>';
+    $('contenido').innerHTML = h;
+    if ($('copiar')) $('copiar').addEventListener('click', function () {
+      var b = this; (navigator.clipboard ? navigator.clipboard.writeText(nombre) : Promise.reject()).then(function () { b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = 'Copiar'; }, 1800); }).catch(function () { });
+    });
+    if ($('pasar')) $('pasar').addEventListener('click', pasar);
+  }
+
+  // Registra el ingreso sin esperar la respuesta: si la planilla tarda o falla, igual pasa a Meet.
+  function registrar() {
+    try {
+      var url = window.SESSIONS_API, body = JSON.stringify(Object.assign({ a: 'ingreso' }, q));
+      if (!url) return;
+      var ok = false;
+      if (navigator.sendBeacon) ok = navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }));
+      if (!ok) fetch(url, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function () { });
+    } catch (e) { }
+  }
+  var yendo = false;
+  function pasar() {
+    if (yendo) return; yendo = true;
+    var b = $('pasar'); b.disabled = true; b.textContent = 'Abriendo Meet…';
+    registrar();
+    setTimeout(function () { location.href = meet; }, 250);
+    setTimeout(function () { yendo = false; b.disabled = false; b.innerHTML = 'Pasar a Google Meet <span aria-hidden="true">→</span>'; }, 4000);
+  }
+
+  pintar();
+  if (!q.c || !q.s || !q.k) { error = 'Este link está incompleto. Usá el botón del último mail que te mandamos.'; pintar(); return; }
+  // Trae el link actual (por si cambió) y los datos de la Session. Si no responde, sigue con lo del mail.
+  F.get('entrada', q, 2).then(function (r) {
+    info = r; if (r.nombre) nombre = r.nombre; if (limpio(r.meet)) meet = limpio(r.meet);
+    if (r.evento) { $('prueba').hidden = !r.evento.prueba; $('contacto').innerHTML = F.contacto(r.evento); }
+    pintar();
+  }).catch(function (e) {
+    var m = F.msg(e);
+    if (/no es válido|No encontramos/.test(m)) { error = m; pintar(); }
+  });
+})();
+</script>
+</body>
+</html>
