@@ -11,12 +11,16 @@
  * NUNCA "Nueva implementación" (cambiaría la URL del API).
  */
 
-const VERSION = '1.5.2';
+const VERSION = '1.6.0';
 const TZ = 'America/Argentina/Buenos_Aires';
-const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar', ING: 'Ingresos' };
-const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'ING', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
+const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar', ING: 'Ingresos', ARR: 'Arrepentimientos' };
+const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'ARR', 'ING', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
 const GC = { FECHA: 1, SES: 2, COD: 3, NOMBRE: 4, MAIL: 5, TEL: 6, ORDEN: 7, ORIGEN: 8 };
 const GNC = 8;
+const RC = { COD: 1, FECHA: 2, ORDEN: 3, NOMBRE: 4, MAIL: 5, TEL: 6, DETALLE: 7, TOTAL: 8, COMPRA: 9, PROX: 10, EN10: 11, EN24: 12, MOTIVO: 13, ESTADO: 14, NOTAS: 15 };
+const RNC = 15;
+const RE = { PEND: 'Pendiente', DEV: 'Devuelto', BON: 'Bonificado' };
+const COND_VIEJA = 'La inscripción es personal. Los encuentros no se graban: si no podés asistir, podés recuperarlo en la próxima edición. No se hacen devoluciones salvo que se suspenda el encuentro.';
 const F0 = 4; // primera fila de datos en todas las pestañas
 
 // Ajustes: [clave, etiqueta, valor inicial]
@@ -48,7 +52,7 @@ const AJ = [
   ['RECORD_1', 'Recordatorio el día anterior (con el link)', true],
   ['RECORD_HORA', 'Hora del recordatorio del día anterior (0 a 23)', 19],
   ['RECORD_2', 'Recordatorio 2 horas antes (con el link)', false],
-  ['CONDICIONES', 'Condiciones (las aceptan al comprar)', 'La inscripción es personal. Los encuentros no se graban: si no podés asistir, podés recuperarlo en la próxima edición. No se hacen devoluciones salvo que se suspenda el encuentro.'],
+  ['CONDICIONES', 'Condiciones (las aceptan al comprar)', 'La inscripción es personal y los encuentros no se graban. Podés pedir la devolución hasta 10 días después de tu compra, avisando al menos 24 horas antes del encuentro, desde el Botón de arrepentimiento de la tienda. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición.'],
   ['MP_DESCRIPTOR', 'Texto en el resumen de la tarjeta', 'EVENTSESSIONS'],
   ['TRANSF_ON', 'Transferencia: ofrecer pago por transferencia', true],
   ['TRANSF_DESC', 'Transferencia: descuento (%)', 10],
@@ -167,7 +171,7 @@ function instalar() {
   ss.setSpreadsheetTimeZone(TZ);
   props_().setProperty('SS_ID', ss.getId());
   crearAjustes_(ss); crearSessions_(ss); crearTipos_(ss); crearOrdenes_(ss); crearInscriptos_(ss);
-  crearIngresos_(ss); crearListas_(ss); crearManuales_(ss); crearFacturar_(ss); crearPanel_(ss); crearAyuda_(ss);
+  crearIngresos_(ss); crearArrepentimientos_(ss); crearListas_(ss); crearManuales_(ss); crearFacturar_(ss); crearPanel_(ss); crearAyuda_(ss);
   ORDEN_HOJAS.forEach((k, i) => { const sh = ss.getSheetByName(H[k]); if (sh) { ss.setActiveSheet(sh); ss.moveActiveSheet(i + 1); } });
   ss.getSheets().forEach(sh => { if (/^(Hoja|Sheet)\s?1$/.test(sh.getName()) && sh.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(sh); });
   guardarApi_();
@@ -303,6 +307,91 @@ function crearIngresos_(ss) {
   titulo_(sh, '🚪 Ingresos', 'Se llena sola: una fila cada vez que alguien toca su botón personal para entrar a una Session (o lo marcás presente desde la consola).', GNC);
   cabecera_(sh, ['Fecha y hora', 'Session', 'Código', 'Nombre', 'Mail', 'Teléfono', 'Orden', 'Origen'], [130, 160, 95, 180, 210, 120, 95, 90]);
   sh.getRange(F0, GC.FECHA, Math.max(sh.getMaxRows() - F0 + 1, 100), 1).setNumberFormat('dd/mm hh:mm:ss');
+}
+
+function crearArrepentimientos_(ss) {
+  const sh = obtener_(ss, H.ARR);
+  titulo_(sh, 'Arrepentimientos', 'Se llena sola con el Botón de arrepentimiento de la tienda. Nada se devuelve ni se da de baja solo: la devolución la hacés a mano (Mercado Pago o transferencia) y después marcás el estado desde la consola.', RNC);
+  cabecera_(sh, ['Código', 'Pedido el', 'Orden', 'Nombre', 'Mail', 'Teléfono', 'Compra', 'Total', 'Comprado el', 'Próximo encuentro', 'Dentro de 10 días', '24 h antes', 'Motivo', 'Estado', 'Notas'], [95, 120, 95, 170, 200, 120, 220, 90, 110, 130, 90, 90, 220, 100, 220]);
+  sh.getRange(F0, RC.FECHA, Math.max(sh.getMaxRows() - F0 + 1, 100), 1).setNumberFormat('dd/mm/yyyy hh:mm');
+  sh.getRange(F0, RC.COMPRA, Math.max(sh.getMaxRows() - F0 + 1, 100), 2).setNumberFormat('dd/mm/yyyy hh:mm');
+  sh.getRange(F0, RC.TOTAL, Math.max(sh.getMaxRows() - F0 + 1, 100), 1).setNumberFormat('$ #,##0');
+  sh.getRange(F0, RC.ESTADO, Math.max(sh.getMaxRows() - F0 + 1, 100), 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList([RE.PEND, RE.DEV, RE.BON], true).build());
+  // Condiciones viejas ("no hay devoluciones") → nueva política de 10 días
+  try { if (String(ajustes_().CONDICIONES || '').trim() === COND_VIEJA) ajuste_('CONDICIONES', AJ.find(a => a[0] === 'CONDICIONES')[2]); } catch (e) { }
+}
+function condiciones_(aj) { const c = String(aj.CONDICIONES || '').trim(); return !c || c === COND_VIEJA ? AJ.find(a => a[0] === 'CONDICIONES')[2] : c; }
+function linkArrep_(aj) { return aj.SITIO ? aj.SITIO + '/arrepentimiento.html' : ''; }
+function politicaMail_(aj) {
+  const l = linkArrep_(aj);
+  return '<p style="margin:16px 0 0;font-size:13px;color:#5D6673"><b>¿Y si no podés participar?</b> Podés pedir la devolución hasta 10 días después de tu compra, avisando al menos 24 horas antes del encuentro' +
+    (l ? ', desde el <a href="' + esc_(l) + '" style="color:#3E5A00">Botón de arrepentimiento</a>' : '') + '. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición.</p>';
+}
+/** Botón de arrepentimiento: sin registro. Con el mail de la compra (y el número de orden si lo tiene) registra el pedido y da un código. No devuelve plata ni libera lugares. */
+function apiArrepentimiento_(p) {
+  const mail = String(p.mail || '').trim().toLowerCase(), ordenTxt = String(p.orden || '').trim().toUpperCase().replace(/\s+/g, ''), motivo = limpiar_(p.motivo, 500);
+  if (!mailOk_(mail)) throw new Error('Revisá el mail: tiene que ser el que usaste al comprar.');
+  const cache = CacheService.getScriptCache(), ck = 'arr_' + Utilities.base64EncodeWebSafe(mail).slice(0, 200), n = Number(cache.get(ck) || 0);
+  if (n >= 6) throw new Error('Ya recibimos varios pedidos con ese mail. Probá en una hora o escribinos.');
+  cache.put(ck, String(n + 1), 3600);
+  const lock = LockService.getScriptLock(); lock.waitLock(28000);
+  let cod, ords, nuevas = [];
+  try {
+    const vals = [EST.APROB, EST.VALIDAR, EST.MANUAL, EST.REVISAR];
+    ords = leer_(H.ORD, ONC).v.filter(r => String(r[OC.MAIL - 1]).trim().toLowerCase() === mail && vals.indexOf(r[OC.ESTADO - 1]) >= 0 && (!ordenTxt || String(r[OC.ID - 1]).toUpperCase() === ordenTxt))
+      .map(r => buscarOrden_(r[OC.ID - 1])).filter(Boolean);
+    if (!ords.length) throw new Error(ordenTxt ? 'No encontramos esa compra con ese mail. Revisá el número de orden (está en el mail de confirmación) o dejalo vacío.' : 'No encontramos compras con ese mail. Usá el mismo mail con el que compraste.');
+    const sh = hoja_(H.ARR), prev = leer_(H.ARR, RNC).v;
+    const abiertos = {}; prev.forEach(r => { if (r[RC.ESTADO - 1] === RE.PEND) abiertos[r[RC.ORDEN - 1]] = r[RC.COD - 1]; });
+    const ya = ords.map(o => abiertos[o.id]).filter(Boolean);
+    nuevas = ords.filter(o => !abiertos[o.id]);
+    cod = ya[0] || ('A-' + azar_(6));
+    if (nuevas.length) {
+      const ahora = Date.now(), ses = {}; sessions_().forEach(s => ses[s.id] = s);
+      const filas = nuevas.map(o => {
+        const r = leer_(H.ORD, ONC).v[o.fila - F0], compra = r[OC.APROBADA - 1] instanceof Date ? r[OC.APROBADA - 1] : r[OC.CREADA - 1];
+        const ids = {}; inscriptosDeOrden_(o.id).filter(x => x.estado === IE.VAL).forEach(x => x.sessions.forEach(s => ids[s] = 1));
+        const prox = Object.keys(ids).map(id => ses[id]).filter(s => s && s.inicio && s.inicio.getTime() > ahora).sort((a, b) => a.inicio - b.inicio)[0];
+        const en10 = compra instanceof Date && ahora - compra.getTime() <= 10 * 86400000, en24 = !!prox && prox.inicio.getTime() - ahora >= 86400000;
+        return [cod, new Date(ahora), o.id, o.nombre, o.mail, o.tel || '', o.detalle, o.total, compra instanceof Date ? compra : '', prox ? prox.inicio : '', en10 ? 'Sí' : 'No', en24 ? 'Sí' : 'No', motivo, RE.PEND, ''];
+      });
+      const f = ultimaFila_(sh, RC.COD) + 1; tamano_(sh, f + filas.length + 20, RNC);
+      sh.getRange(f, 1, filas.length, RNC).setValues(filas);
+      SpreadsheetApp.flush();
+    }
+  } finally { lock.releaseLock(); }
+  if (nuevas.length) {
+    const aj = ajustes_();
+    try {
+      enviarMail_(mail, 'Recibimos tu pedido de arrepentimiento · ' + cod, plantilla_(aj, 'BOTÓN DE ARREPENTIMIENTO',
+        '<p style="margin:0 0 6px;font-size:20px"><b>Recibimos tu pedido</b></p><p style="margin:0">Tu código de trámite es <b style="font-size:18px">' + esc_(cod) + '</b>.</p>' +
+        '<p>Compra' + (nuevas.length > 1 ? 's' : '') + ': ' + nuevas.map(o => esc_(o.id) + ' · ' + esc_(o.detalle)).join('<br>') + '</p>' +
+        '<p>Si lo pediste hasta 10 días después de tu compra y al menos 24 horas antes del encuentro, te devolvemos el dinero por el mismo medio con el que pagaste. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición. Te escribimos para coordinarlo.</p>' +
+        '<p style="font-size:13px;color:#5D6673">Si no fuiste vos, respondé este mail y lo anulamos.</p>'));
+    } catch (e) { }
+    try {
+      const para = String(aj.AVISO_VENTAS || '').split(/[,;\s]+/).filter(mailOk_);
+      if (para.length) enviarMail_(para.join(','), 'Pedido de arrepentimiento ' + cod + ' · ' + nuevas[0].nombre, plantilla_(aj, 'ARREPENTIMIENTO A REVISAR',
+        '<p><b>' + esc_(nuevas[0].nombre) + '</b> (' + esc_(mail) + ')</p><p>' + nuevas.map(o => esc_(o.id) + ' · ' + esc_(o.detalle) + ' · ' + plata_(o.total)).join('<br>') + '</p>' + (motivo ? '<p>Motivo: ' + esc_(motivo) + '</p>' : '') +
+        '<p>Nada se devolvió ni se dio de baja solo. Revisalo en la consola' + (aj.SITIO ? ' (' + esc_(aj.SITIO) + '/consola.html)' : '') + ', pestaña Bajas.</p>'));
+    } catch (e) { }
+  }
+  return { codigo: cod, cantidad: ords.length, repetido: !nuevas.length };
+}
+function arrepentimientos_() {
+  return leer_(H.ARR, RNC).v.filter(r => r[RC.COD - 1]).reverse().map((r, i) => ({
+    cod: r[RC.COD - 1], fecha: r[RC.FECHA - 1] instanceof Date ? r[RC.FECHA - 1].getTime() : null, orden: r[RC.ORDEN - 1], nombre: r[RC.NOMBRE - 1], mail: r[RC.MAIL - 1], tel: String(r[RC.TEL - 1] || ''),
+    detalle: String(r[RC.DETALLE - 1] || ''), total: num_(r[RC.TOTAL - 1]), compra: r[RC.COMPRA - 1] instanceof Date ? r[RC.COMPRA - 1].getTime() : null, prox: r[RC.PROX - 1] instanceof Date ? r[RC.PROX - 1].getTime() : null,
+    en10: r[RC.EN10 - 1] === 'Sí', en24: r[RC.EN24 - 1] === 'Sí', motivo: String(r[RC.MOTIVO - 1] || ''), estado: r[RC.ESTADO - 1] || RE.PEND, notas: String(r[RC.NOTAS - 1] || '') }));
+}
+function marcarArrep_(cod, orden, estado, nota) {
+  if ([RE.PEND, RE.DEV, RE.BON].indexOf(estado) < 0) throw new Error('Estado inválido.');
+  const sh = hoja_(H.ARR), v = leer_(H.ARR, RNC).v, i = v.findIndex(r => r[RC.COD - 1] === cod && r[RC.ORDEN - 1] === orden);
+  if (i < 0) throw new Error('No encontré ese pedido.');
+  sh.getRange(F0 + i, RC.ESTADO).setValue(estado);
+  const n = limpiar_(nota, 300), viejas = String(v[i][RC.NOTAS - 1] || '');
+  sh.getRange(F0 + i, RC.NOTAS).setValue((viejas ? viejas + ' · ' : '') + estado + ' ' + Utilities.formatDate(new Date(), TZ, 'dd/MM HH:mm') + (n ? ': ' + n : ''));
+  return cod + ' · ' + orden + ': ' + estado.toLowerCase() + '.';
 }
 
 function crearListas_(ss) {
@@ -503,6 +592,7 @@ function rutear_(a, p) {
     case 'consola': return apiConsola_(p);
     case 'entrada': return apiEntrada_(p);
     case 'ingreso': return apiIngreso_(p);
+    case 'arrepentimiento': return apiArrepentimiento_(p);
     case 'ping': return { version: VERSION, hora: Date.now() };
     default: throw new Error('Acción desconocida');
   }
@@ -510,7 +600,7 @@ function rutear_(a, p) {
 
 function eventoPublico_(aj) {
   return { nombre: aj.EVENTO, por: aj.POR, bajada: aj.BAJADA, horario: aj.HORARIO, modalidad: aj.MODALIDAD, incluye: String(aj.INCLUYE || '').split(/\s*·\s*/).filter(Boolean),
-    condiciones: aj.CONDICIONES, prueba: aj.PRUEBA === true, whatsapp: soloDig_(aj.WHATSAPP), instagram: String(aj.INSTAGRAM || '').replace(/^@/, '') };
+    condiciones: condiciones_(aj), prueba: aj.PRUEBA === true, whatsapp: soloDig_(aj.WHATSAPP), instagram: String(aj.INSTAGRAM || '').replace(/^@/, '') };
 }
 function apiEvento_() {
   const cache = CacheService.getScriptCache(), c = cache.get('evento');
@@ -847,7 +937,7 @@ function mailTransferencia_(id) {
   const envio = d.whatsapp ? boton_('Mandar el comprobante por WhatsApp', 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(d.mensaje)) : (d.mail ? '<p>Mandá el comprobante a <b>' + esc_(d.mail) + '</b> o respondé este mail con la captura.</p>' : '<p>Respondé este mail con la captura del comprobante.</p>');
   const c = '<p style="margin:0 0 6px;font-size:20px"><b>¡Tu lugar está reservado, ' + esc_(String(o.nombre).split(' ')[0]) + '!</b></p>' +
     '<p style="margin:0">Para terminar la inscripción, transferí <b>' + plata_(o.total) + '</b> a esta cuenta. ' + (d.lista > d.total ? 'Ya tiene aplicado el ' + d.desc + '% off por transferencia: ahorrás <b>' + plata_(d.lista - d.total) + '</b>.' : '') + '</p>' + cajaTransf_(d) +
-    '<p style="margin:0">Después mandanos el comprobante. Cuando lo validemos te llega la confirmación con tus encuentros y los links de Meet.</p>' + envio +
+    '<p style="margin:0">Después mandanos el comprobante. Cuando lo validemos te llega la confirmación con tus encuentros y los links de Meet.</p>' + envio + politicaMail_(aj) +
     '<p style="margin:16px 0 0;font-size:13px;color:#5D6673">Orden ' + esc_(o.id) + ' · ' + esc_(o.detalle) + '</p>' + (linkOrden_(aj, o) ? '<p style="font-size:13px"><a href="' + esc_(linkOrden_(aj, o)) + '" style="color:#3E5A00">Ver los datos de nuevo</a></p>' : '');
   enviarMail_(o.mail, 'Reservamos tu lugar · falta la transferencia · ' + aj.EVENTO, plantilla_(aj, 'PAGO POR TRANSFERENCIA', c));
 }
@@ -1042,6 +1132,7 @@ function enviarMailsOrden_(ordenId) {
   cuerpo += '<p style="margin:16px 0 0;font-size:14px;color:#5D6673">Compra ' + esc_(o.id) + ' · ' + esc_(o.detalle) + (o.total > 0 ? ' · ' + plata_(o.total) : '') + '</p>';
   if (propio) cuerpo += meet;
   if (link) cuerpo += boton_('Ver mi inscripción', link);
+  cuerpo += politicaMail_(aj);
   enviarMail_(o.mail, 'Estás inscripto/a · ' + aj.EVENTO, plantilla_(aj, 'INSCRIPCIÓN CONFIRMADA', cuerpo));
   // Cada persona con otro mail
   otros.forEach(m => {
@@ -1256,6 +1347,7 @@ function apiConsola_(p) {
   if (p.op === 'precios') msg = guardarPrecios_(p);
   if (p.op === 'ajustes') msg = guardarAjustes_(p.valores || {});
   if (p.op === 'presente') { const x = leer_(H.INS, INC).v.map(filaIns_).find(i => i.cod === String(p.cod || '')), s = sessions_().find(i => i.id === String(p.s || '')); if (!x || !s) throw new Error('No encontré esa inscripción.'); registrarIngreso_(x, s, 'Manual'); msg = x.nombre + ' marcado/a presente ✓'; }
+  if (p.op === 'arrep') msg = marcarArrep_(String(p.cod || ''), String(p.orden || ''), String(p.estado || ''), p.nota);
   if (p.op === 'token') msg = guardarToken_(String(p.token || '').trim(), p.prueba === true);
   if (p.op === 'venta') { ajuste_('VENTA_ABIERTA', p.abierta === true); borrarCacheEvento_(); msg = p.abierta === true ? 'Venta abierta ✓' : 'Venta cerrada.'; }
   if (p.op === 'sesion') msg = guardarSesion_(p);
@@ -1298,6 +1390,7 @@ function apiConsola_(p) {
     facturar: leer_(H.FAC, FNC).v.filter(r => r[FC.ORDEN - 1]).reverse().map(r => ({ orden: r[FC.ORDEN - 1], fecha: r[FC.FECHA - 1] instanceof Date ? r[FC.FECHA - 1].getTime() : null, iva: r[FC.IVA - 1], razon: r[FC.RAZON - 1], doc: String(r[FC.DOC - 1] || ''),
       domicilio: r[FC.DOMICILIO - 1], detalle: r[FC.DETALLE - 1], total: num_(r[FC.TOTAL - 1]), mail: r[FC.MAIL - 1], facturada: r[FC.FACTURADA - 1] === true, nro: String(r[FC.NRO - 1] || '') })),
     ingresos: ingresos_(),
+    arrepentimientos: arrepentimientos_(),
     sesionesFull: sessions_().map(s => ({ id: s.id, dia: s.dia, hora: s.hora, cupo: s.cupo, material: s.material })),
     precios: tiposTodos_().map(t => ({ id: t.id, nombre: t.nombre, p: t.precios, activo: t.activo })),
     etapas: { nombres: infoEtapas_(aj).map(x => x.nombre), actual: etapa_(aj, ahora), e1: diaTxt_(aj.ETAPA1_HASTA), e2: diaTxt_(aj.ETAPA2_HASTA) }, desc: transfDesc_(aj), transfOn: transfOn_(aj),

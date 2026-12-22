@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Botón de arrepentimiento · Event Sessions</title>
+<meta name="description" content="Pedí la devolución de tu compra de Event Sessions. Sin registrarte.">
+<meta name="theme-color" content="#0B0F13">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=20261222g">
+</head>
+<body>
+<div class="luces"></div>
+<div class="franja"><div class="envoltura"><a class="marca-mini" href="./">Event <b>Sessions.</b></a></div></div>
+
+<main class="envoltura arrep">
+  <div class="angosto">
+    <p class="rotulo">Sin registrarte</p>
+    <h1 class="h2">Botón de <em>arrepentimiento.</em></h1>
+    <p class="arrep-pol">Podés pedir la devolución hasta <b>10 días</b> después de tu compra, avisando al menos 24 horas antes del encuentro. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición.</p>
+
+    <form class="caja" id="form" novalidate>
+      <div class="campo"><label for="mail">Mail con el que compraste</label><input id="mail" type="email" autocomplete="email" inputmode="email" required></div>
+      <div class="campo"><label for="orden">Número de orden <span class="opc">(opcional)</span></label><input id="orden" autocomplete="off" autocapitalize="characters" placeholder="Ej: O-AB12CD34"><small class="nota-campo">Está en el mail de confirmación. Si lo dejás vacío, tomamos todas tus compras.</small></div>
+      <div class="campo"><label for="motivo">Motivo <span class="opc">(opcional)</span></label><textarea id="motivo" rows="3" maxlength="500"></textarea></div>
+      <button class="boton" id="enviar" type="submit">Enviar mi pedido</button>
+      <div class="error" id="error"></div>
+    </form>
+
+    <div class="caja listo-arrep" id="listo" hidden>
+      <div class="icono-ok" data-ico="check"></div>
+      <p class="rotulo" style="margin:0">Recibimos tu pedido</p>
+      <p class="cod-tit">Tu código de trámite</p>
+      <div class="cod"><b id="cod"></b><button class="copiar" id="copiar" type="button">Copiar</button></div>
+      <p id="listoTxt">También te lo mandamos por mail. Te escribimos para coordinar la devolución por el mismo medio con el que pagaste.</p>
+    </div>
+  </div>
+</main>
+
+<footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span><span id="contacto"></span></div></footer>
+
+<script src="config.js?v=20261222g"></script>
+<script src="comun.js?v=20261222g"></script>
+<script>
+(function () {
+  var $ = F.$;
+  if (F.param('o')) $('orden').value = F.param('o').toUpperCase();
+  F.get('evento').then(function (r) { $('contacto').innerHTML = F.contacto(r.evento || {}); }).catch(function () { });
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var mail = $('mail').value.trim();
+    $('error').textContent = ''; $('error').classList.remove('ver'); $('mail').classList.remove('mal');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) { $('mail').classList.add('mal'); $('error').textContent = 'Escribí el mail con el que compraste.'; $('error').classList.add('ver'); return; }
+    var b = $('enviar'); b.disabled = true; b.textContent = 'Enviando…';
+    F.post('arrepentimiento', { mail: mail, orden: $('orden').value.trim(), motivo: $('motivo').value.trim() }).then(function (r) {
+      $('cod').textContent = r.codigo;
+      if (r.repetido) $('listoTxt').textContent = 'Ya teníamos tu pedido con este código. Te escribimos para coordinar la devolución por el mismo medio con el que pagaste.';
+      $('form').hidden = true; $('listo').hidden = false;
+      $('listo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(function (err) {
+      $('error').textContent = F.msg(err); $('error').classList.add('ver');
+    }).then(function () { b.disabled = false; b.textContent = 'Enviar mi pedido'; });
+  });
+  $('copiar').addEventListener('click', function () {
+    var v = $('cod').textContent, b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = 'Copiar'; }, 1800); }).catch(function () { prompt('Copialo de acá:', v); });
+  });
+})();
+</script>
+</body>
+</html>

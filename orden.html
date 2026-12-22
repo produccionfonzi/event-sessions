@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261222f">
+<link rel="stylesheet" href="estilos.css?v=20261222g">
 </head>
 <body>
 <div class="luces"></div>
@@ -23,13 +23,14 @@
 
 <footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span><span id="contacto"></span></div></footer>
 
-<script src="config.js?v=20261222f"></script>
-<script src="comun.js?v=20261222f"></script>
+<script src="config.js?v=20261222g"></script>
+<script src="comun.js?v=20261222g"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, o = F.param('o'), k = F.param('k'), pago = F.param('payment_id') || F.param('collection_id'), intentos = 0;
   var estadoMP = F.param('status') || F.param('collection_status');
 
+  function politica(id) { return '<p class="pol-orden"><b>¿Y si no podés participar?</b> Podés pedir la devolución hasta <b>10 días</b> después de tu compra, avisando al menos 24 horas antes del encuentro. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición. <a href="arrepentimiento.html?o=' + encodeURIComponent(id) + '">Botón de arrepentimiento</a></p>'; }
   function cabeza(icono, clase, titulo, texto) {
     return '<div class="ok-hero"><div class="icono ' + clase + '">' + icono + '</div><h1>' + titulo + '</h1>' + (texto ? '<p>' + texto + '</p>' : '') + '</div>';
   }
@@ -49,7 +50,7 @@
       $('contenido').innerHTML = cabeza(F.ico('check'), '', '¡Nos vemos,<br>' + nom + '!', 'Tu inscripción está confirmada. Te mandamos los detalles a <b style="color:var(--texto)">' + esc(r.mail) + '</b>.') +
         '<div class="angosto"><p class="rotulo">Tus encuentros</p><div class="programa mis">' + filas.join('') + '</div>' +
         '<div class="aviso-link"><b>¿Y el link de Meet?</b> Te llega por mail apenas esté listo, y te lo recordamos el día anterior a cada encuentro a las 19 h. Si no lo ves, revisá spam o promociones.</div>' +
-        '<p style="color:var(--tenue);font-size:13px;margin-top:22px">Compra ' + esc(r.orden) + ' · ' + esc(r.detalle) + (r.total ? ' · ' + F.plata(r.total) : '') + '</p></div>';
+        '<p style="color:var(--tenue);font-size:13px;margin-top:22px">Compra ' + esc(r.orden) + ' · ' + esc(r.detalle) + (r.total ? ' · ' + F.plata(r.total) : '') + '</p>' + politica(r.orden) + '</div>';
       try { localStorage.removeItem('es_ultima'); } catch (x) { }
       return;
     }
@@ -61,7 +62,7 @@
         '<div class="angosto">' + (t.lista > t.total ? '<div class="dto-tr"><div><span>Precio de lista</span><s>' + F.plata(t.lista) + '</s></div><div class="ok"><span>' + t.desc + '% off por transferencia</span><b>−' + F.plata(t.lista - t.total) + '</b></div><div class="fin"><span>Total a transferir</span><b>' + F.plata(t.total) + '</b></div><p>Ya tiene el descuento aplicado: ahorrás ' + F.plata(t.lista - t.total) + '.</p></div>' : '') + '<p class="rotulo">Datos para transferir</p><div class="datos-tr">' + dato(t.lista > t.total ? 'Total a transferir' : 'Total (' + t.desc + '% off incluido)', F.plata(t.total)) + dato('Alias', t.alias) + dato('CBU / CVU', t.cbu) +
         (t.titular ? '<div class="d"><div><small>Titular</small><b>' + esc(t.titular) + '</b></div></div>' : '') + (t.banco ? '<div class="d"><div><small>Banco</small><b>' + esc(t.banco) + '</b></div></div>' : '') + '</div>' +
         '<div style="text-align:center;margin-top:24px">' + envio + '</div>' +
-        '<p style="color:var(--tenue);font-size:13px;margin-top:22px;text-align:center">Orden ' + esc(r.orden) + ' · ' + esc(r.detalle) + '<br>También te mandamos estos datos por mail.</p></div>';
+        '<p style="color:var(--tenue);font-size:13px;margin-top:22px;text-align:center">Orden ' + esc(r.orden) + ' · ' + esc(r.detalle) + '<br>También te mandamos estos datos por mail.</p>' + politica(r.orden) + '</div>';
       $('contenido').querySelectorAll('.copiar').forEach(function (b) { b.addEventListener('click', function () {
         var v = b.getAttribute('data-c').replace(/^\$/, '').replace(/\./g, ''); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = '¡Copiado!'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1800); }).catch(function () { prompt('Copialo de acá:', v); });
       }); });

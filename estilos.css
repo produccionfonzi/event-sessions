@@ -339,3 +339,29 @@ footer .marca-mini { font-size: 26px; }
 .medio .m-ic .ico { width: 17px; height: 17px; }
 .ok-hero .icono .ico { width: 38px; height: 38px; stroke-width: 1.9; }
 .medio .off { white-space: nowrap; display: inline-block; }
+
+/* Botón de arrepentimiento */
+.legal { background: #07090C; border-bottom: 1px solid var(--borde); font-size: 12.5px; }
+.legal .envoltura { display: flex; justify-content: flex-end; height: 30px; align-items: center; }
+.legal a { color: var(--suave); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.legal a:hover { color: var(--lima); }
+.pie-arrep { color: var(--suave); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; flex-basis: 100%; }
+.arrep { padding-top: 44px; padding-bottom: 30px; min-height: 60vh; }
+.arrep-pol { color: var(--suave); font-size: 17px; line-height: 1.5; margin: 0 0 22px; }
+.arrep-pol b { color: var(--lima); }
+.arrep .caja .campo + .campo { margin-top: 14px; }
+.arrep .boton { width: 100%; margin-top: 20px; }
+.opc { color: var(--tenue); font-weight: 500; }
+.nota-campo { color: var(--tenue); font-size: 12.5px; line-height: 1.35; }
+.campo textarea { background: var(--negro); border: 1px solid var(--borde2); border-radius: 12px; padding: 13px 14px; color: var(--texto); font-size: 16px; font-family: inherit; outline: none; resize: vertical; min-height: 90px; }
+.campo textarea:focus { border-color: var(--lima); }
+.listo-arrep { text-align: center; }
+.listo-arrep .icono-ok { width: 60px; height: 60px; border-radius: 50%; background: var(--lima); color: var(--negro); display: grid; place-items: center; margin: 0 auto 14px; }
+.listo-arrep .icono-ok .ico { width: 30px; height: 30px; stroke-width: 2; }
+.cod-tit { margin: 16px 0 6px; color: var(--tenue); font-size: 13px; }
+.cod { display: inline-flex; align-items: center; gap: 12px; border: 1px solid var(--lima); background: var(--limaT); border-radius: 14px; padding: 10px 12px 10px 18px; }
+.cod b { font-size: 24px; letter-spacing: 1px; color: var(--lima); }
+.listo-arrep p:last-child { color: var(--suave); font-size: 14px; line-height: 1.5; margin: 16px 0 0; }
+.pol-orden { margin: 18px 0 0; padding: 14px 16px; border: 1px solid var(--borde2); border-radius: 14px; color: var(--suave); font-size: 14px; line-height: 1.5; }
+.pol-orden b { color: var(--texto); }
+.pol-orden a { color: var(--lima); font-weight: 700; }

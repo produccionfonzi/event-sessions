@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261222f">
+<link rel="stylesheet" href="estilos.css?v=20261222g">
 <style>
   .login { max-width: 420px; margin: 12vh auto 0; }
   .login .h2 { text-align: center; }
@@ -65,6 +65,12 @@
   .cuentas-ing { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; font-size: 14px; color: var(--suave); }
   .cuentas-ing b { color: var(--texto); }
   .ing-ok { color: var(--lima); font-weight: 700; } .ing-no { color: var(--tenue); }
+  .baja .tenue { color: var(--tenue); font-size: 13px; } .baja .plazos { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; font-size: 12.5px; }
+  .baja .sug { color: var(--texto); font-weight: 700; font-size: 13.5px; }
+  .est-baja { font-size: 12px; font-weight: 800; border-radius: 10px; padding: 2px 8px; margin-left: 4px; white-space: nowrap; }
+  .est-baja.pend { background: rgba(255,122,107,.18); color: var(--rojo); } .est-baja.ok { background: var(--lima); color: #0A0F14; } .est-baja.bon { background: rgba(212,245,60,.15); color: var(--lima); }
+  .baja .acc { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  @media (max-width: 600px) { .lista .it.baja { grid-template-columns: 1fr; } .baja .acc { flex-direction: row; flex-wrap: wrap; gap: 14px; align-items: flex-start; } }
   .lista .it.entro { background: linear-gradient(90deg, rgba(212,245,60,.06), transparent 60%); }
   .wa { color: var(--lima); font-weight: 700; text-decoration: none; }
   .wa-modo { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--suave); margin: 0 0 10px; flex-wrap: wrap; }
@@ -114,6 +120,7 @@
       <button class="tab" data-t="precios" type="button">Precios</button>
       <button class="tab" data-t="ingresos" type="button">Ingresos</button>
       <button class="tab" data-t="inscriptos" type="button">Inscriptos</button>
+      <button class="tab" data-t="bajas" type="button">Bajas</button>
       <button class="tab" data-t="facturas" type="button">Facturación</button>
       <button class="tab" data-t="ajustes" type="button">Ajustes</button>
     </nav>
@@ -142,6 +149,12 @@
       <div class="barra"><h2 class="h2">Precios <em>y etapas.</em></h2></div>
       <p class="sub">Cada etapa cambia sola en la fecha que pongas. Destildá "A la venta" para sacar algo de la tienda.</p>
       <div class="caja" id="precios"></div>
+    </section>
+
+    <section class="seccion" id="s-bajas">
+      <div class="barra"><h2 class="h2">Pedidos de <em>baja.</em></h2><button class="boton fantasma chico" data-refrescar type="button">↻ Actualizar</button></div>
+      <p class="sub">Llegan del Botón de arrepentimiento de la tienda. Nada se devuelve ni se da de baja solo: si corresponde, devolvé la plata a mano (Mercado Pago o transferencia), liberá el lugar desde Inscriptos si hace falta, y marcá acá cómo quedó. Antes de devolver, confirmá con la persona por WhatsApp o mail.</p>
+      <div class="lista" id="listaBajas"></div>
     </section>
 
     <section class="seccion" id="s-ingresos">
@@ -200,8 +213,8 @@
 </main>
 <footer><div class="envoltura"><span class="marca-mini">Event <b>Sessions.</b></span></div></footer>
 
-<script src="config.js?v=20261222f"></script>
-<script src="comun.js?v=20261222f"></script>
+<script src="config.js?v=20261222g"></script>
+<script src="comun.js?v=20261222g"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, clave = '', D = null;
@@ -258,7 +271,7 @@
 
   function pintar(r) {
     var viejo = !r.ajustes;
-    ['facturar', 'inscriptos', 'ingresos', 'sesionesFull', 'ajustes', 'medios', 'transferencias', 'ultimas', 'sessions', 'precios'].forEach(function (k) { if (!Array.isArray(r[k])) r[k] = []; });
+    ['facturar', 'inscriptos', 'ingresos', 'arrepentimientos', 'sesionesFull', 'ajustes', 'medios', 'transferencias', 'ultimas', 'sessions', 'precios'].forEach(function (k) { if (!Array.isArray(r[k])) r[k] = []; });
     if (!r.mp) r.mp = { conectado: false };
     if (!r.numeros) r.numeros = {};
     if (!r.etapas) r.etapas = { nombres: [], actual: 0 };
@@ -269,7 +282,9 @@
     var pendFac = r.facturar.filter(function (f) { return !f.facturada; }).length;
     document.querySelector('[data-t="inicio"]').innerHTML = 'Inicio' + (r.numeros.validar ? '<span class="badge">' + r.numeros.validar + '</span>' : '');
     document.querySelector('[data-t="facturas"]').innerHTML = 'Facturación' + (pendFac ? '<span class="badge" style="background:var(--panel2)">' + pendFac + '</span>' : '');
-    pintarInicio(r); pintarSesiones(r); pintarPrecios(r); pintarInscriptos(); pintarIngresos(); pintarFacturas(r); pintarAjustes(r);
+    var pendBaj = r.arrepentimientos.filter(function (a) { return a.estado === 'Pendiente'; }).length;
+    document.querySelector('[data-t="bajas"]').innerHTML = 'Bajas' + (pendBaj ? '<span class="badge">' + pendBaj + '</span>' : '');
+    pintarInicio(r); pintarSesiones(r); pintarPrecios(r); pintarInscriptos(); pintarIngresos(); pintarBajas(r); pintarFacturas(r); pintarAjustes(r);
   }
 
   // ── Inicio ──
@@ -439,6 +454,30 @@
   }
   $('sesIng').addEventListener('change', filtrarIng);
   $('buscaIng').addEventListener('input', filtrarIng);
+  function pintarBajas(r) {
+    var l = r.arrepentimientos;
+    $('listaBajas').innerHTML = l.length ? l.map(function (a) {
+      var plazo = function (ok, si, no) { return '<span class="marca ' + (ok ? 'ok' : 'falta') + '">' + (ok ? si : no) + '</span>'; };
+      var est = a.estado === 'Devuelto' ? 'ok' : a.estado === 'Bonificado' ? 'bon' : 'pend';
+      var corresponde = a.en10 && a.en24;
+      return '<div class="it baja" data-cod="' + esc(a.cod) + '" data-orden="' + esc(a.orden) + '"><div class="q"><b>' + esc(a.nombre) + '</b> <span class="est-baja ' + est + '">' + esc(a.estado) + '</span><br>' +
+        '<span class="tenue">' + esc(a.cod) + ' · pedido el ' + esc(fecha(a.fecha)) + ' · compra ' + esc(a.orden) + (a.compra ? ' del ' + esc(fecha(a.compra)) : '') + '</span><br>' +
+        esc(a.detalle.replace(/ \(transferencia[^)]*\)$/, '')) + (a.total ? ' · <b>' + F.plata(a.total) + '</b>' : '') + '<br>' +
+        '<span class="plazos">' + plazo(a.en10, 'Dentro de los 10 días', 'Pasaron los 10 días') + plazo(a.en24, '24 h antes del encuentro', a.prox ? 'Menos de 24 h' : 'Sin encuentros por delante') + '</span>' +
+        (a.estado === 'Pendiente' ? '<br><span class="sug">' + (corresponde ? 'Corresponde devolver el dinero.' : 'Fuera de plazo: corresponde bonificar el lugar en la próxima edición.') + '</span>' : '') +
+        (a.motivo ? '<br><span class="tenue">Motivo: ' + esc(a.motivo) + '</span>' : '') + (a.notas ? '<br><span class="tenue">' + esc(a.notas) + '</span>' : '') +
+        '<br><span class="tenue">' + esc(a.mail) + '</span>' + (a.tel ? ' · ' + waA(a.tel, 'WhatsApp') : '') + '</div>' +
+        '<div class="acc">' + ['Devuelto', 'Bonificado', 'Pendiente'].filter(function (e) { return e !== a.estado; }).map(function (e) {
+          return '<button class="link-btn" data-est="' + e + '" type="button">' + (e === 'Pendiente' ? 'Volver a pendiente' : 'Marcar ' + e.toLowerCase()) + '</button>'; }).join('') + '</div></div>';
+    }).join('') : '<p class="vacio">No hay pedidos de baja.</p>';
+  }
+  $('listaBajas').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-est]'); if (!b) return;
+    var it = b.closest('.it'), est = b.getAttribute('data-est');
+    var nota = prompt(est === 'Devuelto' ? 'Marcar como devuelto. ¿Algún dato del reintegro? (opcional)' : est === 'Bonificado' ? 'Marcar como bonificado para la próxima edición. ¿Alguna nota? (opcional)' : 'Volver a pendiente. ¿Nota? (opcional)', '');
+    if (nota === null) return;
+    accion('arrep', { cod: it.getAttribute('data-cod'), orden: it.getAttribute('data-orden'), estado: est, nota: nota }, b, null, 'Guardando…');
+  });
   $('listaIng').addEventListener('click', function (e) {
     var b = e.target.closest('[data-op="presente"]'); if (!b) return;
     accion('presente', { cod: b.closest('.it').getAttribute('data-cod'), s: $('sesIng').value }, b, function () { return null; }, 'Marcando…');

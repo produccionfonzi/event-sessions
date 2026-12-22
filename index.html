@@ -13,12 +13,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261222f">
+<link rel="stylesheet" href="estilos.css?v=20261222g">
 </head>
 <body>
 <div class="luces"></div>
 <div id="prueba" class="prueba" hidden>MODO PRUEBA · las compras no son reales</div>
 
+<div class="legal"><div class="envoltura"><a href="arrepentimiento.html">Botón de arrepentimiento</a></div></div>
 <div class="franja">
   <div class="envoltura">
     <a class="marca-mini" href="#">Event <b>Sessions.</b></a>
@@ -135,10 +136,11 @@
     <div class="faq">
       <details><summary>¿Quién es Adriana Fonzi?</summary><p>Es productora de eventos sociales y corporativos, directora de Fonzi Events y presidenta de AOFREP. Lleva <b class="destaque">más de 650 eventos</b> realizados con éxito, y en las Sessions comparte cómo trabaja, con criterios y herramientas para que armes tu propio sistema. <a class="ig" href="https://www.instagram.com/fonzievents/" target="_blank" rel="noopener">Seguila en Instagram: @fonzievents →</a></p></details>
       <details><summary>¿Cómo me conecto?</summary><p>Por Google Meet. Te mandamos el link por mail apenas esté listo, y te lo recordamos el día anterior a cada encuentro a las 19 h. No hace falta instalar nada: entrás desde la compu o el celular.</p></details>
-      <details><summary>¿Se graban los encuentros?</summary><p>No. Son en vivo, para preguntar y trabajar con casos reales. Si no podés venir a alguno, podés recuperarlo en la próxima edición.</p></details>
+      <details><summary>¿Se graban los encuentros?</summary><p>No. Son en vivo, para preguntar y trabajar con casos reales.</p></details>
       <details><summary>¿Puedo comprar solo algunos encuentros?</summary><p>Sí. Cada encuentro se vende por separado hasta el día que se da. El pase completo incluye los cuatro y sale menos que comprarlos sueltos.</p></details>
       <details><summary>¿Qué material me llevo?</summary><p>Modelos de planillas, plantillas y checklists para aplicar directo en tus eventos. Te llegan por mail después de cada encuentro.</p></details>
       <details><summary>¿Puedo inscribir a alguien de mi equipo?</summary><p>Sí. En una misma compra podés sumar varias personas; a cada una le llega su propio link.</p></details>
+      <details><summary>¿Y si compré y no puedo participar?</summary><p>Podés pedir la devolución hasta <b>10 días</b> después de tu compra, avisando al menos 24 horas antes del encuentro. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición. <a class="ig" href="arrepentimiento.html">Ir al Botón de arrepentimiento →</a></p></details>
       <details><summary>¿Cómo pago?</summary><p>Con Mercado Pago: tarjeta de crédito o débito, dinero en cuenta o cuotas, según lo que tengas disponible. También podés pagar por transferencia<span id="faqTr"> con 10% de descuento</span>: te reservamos el lugar y se confirma cuando validamos el pago.</p></details>
     </div>
   </div>
@@ -148,6 +150,7 @@
   <div class="envoltura">
     <span class="marca-mini">Event <b>Sessions.</b></span>
     <span id="contacto"></span>
+    <a class="pie-arrep" href="arrepentimiento.html">Botón de arrepentimiento</a>
   </div>
 </footer>
 
@@ -157,8 +160,8 @@
   <button class="boton" id="continuar" type="button">Continuar →</button>
 </div>
 
-<script src="config.js?v=20261222f"></script>
-<script src="comun.js?v=20261222f"></script>
+<script src="config.js?v=20261222g"></script>
+<script src="comun.js?v=20261222g"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, ev = null, cant = {}, enviando = false;
@@ -172,7 +175,7 @@
       ['S4', '#4', 'Equipo operativo', 'Que el evento no dependa solo de vos: roles claros y un equipo que responde', '2027-03-02', 'martes 2 de marzo', '2/3']];
     return { evento: { nombre: 'Event Sessions', por: 'Adriana Fonzi', bajada: 'Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.', horario: 'Martes de 18 a 21 h',
         modalidad: 'Online y en vivo por Google Meet', incluye: ['Encuentro en vivo de 3 horas con Adri', 'Material de trabajo: modelos de planillas, plantillas y checklists', 'Espacio para tus preguntas'],
-        condiciones: 'La inscripción es personal. Los encuentros no se graban: si no podés asistir, podés recuperarlo en la próxima edición. No se hacen devoluciones salvo que se suspenda el encuentro.', prueba: true, whatsapp: '5491100000000', instagram: 'adrianafonzi' },
+        condiciones: 'La inscripción es personal y los encuentros no se graban. Podés pedir la devolución hasta 10 días después de tu compra, avisando al menos 24 horas antes del encuentro, desde el Botón de arrepentimiento de la tienda. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición.', prueba: true, whatsapp: '5491100000000', instagram: 'adrianafonzi' },
       abierta: true, maxCompra: 4, pideFactura: true, condIva: ['Consumidor Final', 'Monotributista', 'Responsable Inscripto', 'Exento'],
       etapa: { actual: 0, nombre: 'Preventa', fin: ar('2027-01-10', '23:59') + 59999, siguiente: 'Segunda etapa' }, etapas: [{ nombre: 'Preventa', hasta: '10/1' }, { nombre: 'Segunda etapa', hasta: '24/1' }, { nombre: 'Precio final', hasta: '' }],
       sessions: ses.map(function (s) { return { id: s[0], num: s[1], nombre: s[2], bajada: s[3], dia: s[4], fecha: s[5], corta: s[6], hora: '18:00', inicio: ar(s[4], '18:00'), pasada: false, quedan: s[0] === 'S1' ? 4 : 150 }; }),
