@@ -463,7 +463,7 @@
       return '<div class="it baja" data-cod="' + esc(a.cod) + '" data-orden="' + esc(a.orden) + '"><div class="q"><b>' + esc(a.nombre) + '</b> <span class="est-baja ' + est + '">' + esc(a.estado) + '</span><br>' +
         '<span class="tenue">' + esc(a.cod) + ' · pedido el ' + esc(fecha(a.fecha)) + ' · compra ' + esc(a.orden) + (a.compra ? ' del ' + esc(fecha(a.compra)) : '') + '</span><br>' +
         esc(a.detalle.replace(/ \(transferencia[^)]*\)$/, '')) + (a.total ? ' · <b>' + F.plata(a.total) + '</b>' : '') + '<br>' +
-        '<span class="plazos">' + plazo(a.en10, 'Dentro de los 10 días', 'Pasaron los 10 días') + plazo(a.en24, '24 h antes del encuentro', a.prox ? 'Menos de 24 h' : 'Sin encuentros por delante') + '</span>' +
+        '<span class="plazos">' + plazo(a.en10, 'Dentro de los 10 días', 'Pasaron los 10 días') + plazo(a.en24, 'Antes de las 18 h del día anterior', a.prox ? 'Pasaron las 18 h del día anterior' : 'Sin encuentros por delante') + '</span>' +
         (a.estado === 'Pendiente' ? '<br><span class="sug">' + (corresponde ? 'Corresponde devolver el dinero.' : 'Fuera de plazo: corresponde bonificar el lugar en la próxima edición.') + '</span>' : '') +
         (a.motivo ? '<br><span class="tenue">Motivo: ' + esc(a.motivo) + '</span>' : '') + (a.notas ? '<br><span class="tenue">' + esc(a.notas) + '</span>' : '') +
         '<br><span class="tenue">' + esc(a.mail) + '</span>' + (a.tel ? ' · ' + waA(a.tel, 'WhatsApp') : '') + '</div>' +

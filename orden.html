@@ -30,7 +30,7 @@
   var $ = F.$, esc = F.esc, o = F.param('o'), k = F.param('k'), pago = F.param('payment_id') || F.param('collection_id'), intentos = 0;
   var estadoMP = F.param('status') || F.param('collection_status');
 
-  function politica(id) { return '<p class="pol-orden"><b>¿Y si no podés participar?</b> Podés pedir la devolución hasta <b>10 días</b> después de tu compra, avisando al menos 24 horas antes del encuentro. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición. <a href="arrepentimiento.html?o=' + encodeURIComponent(id) + '">Botón de arrepentimiento</a></p>'; }
+  function politica(id) { return '<p class="pol-orden"><b>¿Y si no podés participar?</b> Podés pedir la devolución hasta <b>10 días</b> después de tu compra, avisando hasta las 18 h del día anterior al encuentro. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición. <a href="arrepentimiento.html?o=' + encodeURIComponent(id) + '">Botón de arrepentimiento</a></p>'; }
   function cabeza(icono, clase, titulo, texto) {
     return '<div class="ok-hero"><div class="icono ' + clase + '">' + icono + '</div><h1>' + titulo + '</h1>' + (texto ? '<p>' + texto + '</p>' : '') + '</div>';
   }

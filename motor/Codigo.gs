@@ -11,7 +11,7 @@
  * NUNCA "Nueva implementación" (cambiaría la URL del API).
  */
 
-const VERSION = '1.6.0';
+const VERSION = '1.6.1';
 const TZ = 'America/Argentina/Buenos_Aires';
 const H = { PANEL: 'Panel', SES: 'Sessions', TIP: 'A la venta', ORD: 'Órdenes', INS: 'Inscriptos', LIS: 'Listas por Session', MAN: 'Altas manuales', FAC: 'Para facturar', AJU: 'Ajustes', AYUDA: 'Cómo usar', ING: 'Ingresos', ARR: 'Arrepentimientos' };
 const ORDEN_HOJAS = ['PANEL', 'SES', 'TIP', 'ORD', 'INS', 'ARR', 'ING', 'LIS', 'MAN', 'FAC', 'AJU', 'AYUDA'];
@@ -20,6 +20,7 @@ const GNC = 8;
 const RC = { COD: 1, FECHA: 2, ORDEN: 3, NOMBRE: 4, MAIL: 5, TEL: 6, DETALLE: 7, TOTAL: 8, COMPRA: 9, PROX: 10, EN10: 11, EN24: 12, MOTIVO: 13, ESTADO: 14, NOTAS: 15 };
 const RNC = 15;
 const RE = { PEND: 'Pendiente', DEV: 'Devuelto', BON: 'Bonificado' };
+const COND_160 = 'La inscripción es personal y los encuentros no se graban. Podés pedir la devolución hasta 10 días después de tu compra, avisando al menos 24 horas antes del encuentro, desde el Botón de arrepentimiento de la tienda. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición.';
 const COND_VIEJA = 'La inscripción es personal. Los encuentros no se graban: si no podés asistir, podés recuperarlo en la próxima edición. No se hacen devoluciones salvo que se suspenda el encuentro.';
 const F0 = 4; // primera fila de datos en todas las pestañas
 
@@ -52,7 +53,7 @@ const AJ = [
   ['RECORD_1', 'Recordatorio el día anterior (con el link)', true],
   ['RECORD_HORA', 'Hora del recordatorio del día anterior (0 a 23)', 19],
   ['RECORD_2', 'Recordatorio 2 horas antes (con el link)', false],
-  ['CONDICIONES', 'Condiciones (las aceptan al comprar)', 'La inscripción es personal y los encuentros no se graban. Podés pedir la devolución hasta 10 días después de tu compra, avisando al menos 24 horas antes del encuentro, desde el Botón de arrepentimiento de la tienda. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición.'],
+  ['CONDICIONES', 'Condiciones (las aceptan al comprar)', 'La inscripción es personal y los encuentros no se graban. Podés pedir la devolución hasta 10 días después de tu compra, avisando hasta las 18 h del día anterior al encuentro, desde el Botón de arrepentimiento de la tienda. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición.'],
   ['MP_DESCRIPTOR', 'Texto en el resumen de la tarjeta', 'EVENTSESSIONS'],
   ['TRANSF_ON', 'Transferencia: ofrecer pago por transferencia', true],
   ['TRANSF_DESC', 'Transferencia: descuento (%)', 10],
@@ -312,19 +313,21 @@ function crearIngresos_(ss) {
 function crearArrepentimientos_(ss) {
   const sh = obtener_(ss, H.ARR);
   titulo_(sh, 'Arrepentimientos', 'Se llena sola con el Botón de arrepentimiento de la tienda. Nada se devuelve ni se da de baja solo: la devolución la hacés a mano (Mercado Pago o transferencia) y después marcás el estado desde la consola.', RNC);
-  cabecera_(sh, ['Código', 'Pedido el', 'Orden', 'Nombre', 'Mail', 'Teléfono', 'Compra', 'Total', 'Comprado el', 'Próximo encuentro', 'Dentro de 10 días', '24 h antes', 'Motivo', 'Estado', 'Notas'], [95, 120, 95, 170, 200, 120, 220, 90, 110, 130, 90, 90, 220, 100, 220]);
+  cabecera_(sh, ['Código', 'Pedido el', 'Orden', 'Nombre', 'Mail', 'Teléfono', 'Compra', 'Total', 'Comprado el', 'Próximo encuentro', 'Dentro de 10 días', 'Antes de las 18 h del día anterior', 'Motivo', 'Estado', 'Notas'], [95, 120, 95, 170, 200, 120, 220, 90, 110, 130, 90, 90, 220, 100, 220]);
   sh.getRange(F0, RC.FECHA, Math.max(sh.getMaxRows() - F0 + 1, 100), 1).setNumberFormat('dd/mm/yyyy hh:mm');
   sh.getRange(F0, RC.COMPRA, Math.max(sh.getMaxRows() - F0 + 1, 100), 2).setNumberFormat('dd/mm/yyyy hh:mm');
   sh.getRange(F0, RC.TOTAL, Math.max(sh.getMaxRows() - F0 + 1, 100), 1).setNumberFormat('$ #,##0');
   sh.getRange(F0, RC.ESTADO, Math.max(sh.getMaxRows() - F0 + 1, 100), 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList([RE.PEND, RE.DEV, RE.BON], true).build());
   // Condiciones viejas ("no hay devoluciones") → nueva política de 10 días
-  try { if (String(ajustes_().CONDICIONES || '').trim() === COND_VIEJA) ajuste_('CONDICIONES', AJ.find(a => a[0] === 'CONDICIONES')[2]); } catch (e) { }
+  try { const cv = String(ajustes_().CONDICIONES || '').trim(); if (cv === COND_VIEJA || cv === COND_160) ajuste_('CONDICIONES', AJ.find(a => a[0] === 'CONDICIONES')[2]); } catch (e) { }
 }
-function condiciones_(aj) { const c = String(aj.CONDICIONES || '').trim(); return !c || c === COND_VIEJA ? AJ.find(a => a[0] === 'CONDICIONES')[2] : c; }
+function condiciones_(aj) { const c = String(aj.CONDICIONES || '').trim(); return !c || c === COND_VIEJA || c === COND_160 ? AJ.find(a => a[0] === 'CONDICIONES')[2] : c; }
+/** Límite para pedir la devolución: 18 h del día anterior al encuentro (hora de la planilla). */
+function limiteArrep_(inicio) { const d = new Date(inicio.getTime()); d.setDate(d.getDate() - 1); d.setHours(18, 0, 0, 0); return d.getTime(); }
 function linkArrep_(aj) { return aj.SITIO ? aj.SITIO + '/arrepentimiento.html' : ''; }
 function politicaMail_(aj) {
   const l = linkArrep_(aj);
-  return '<p style="margin:16px 0 0;font-size:13px;color:#5D6673"><b>¿Y si no podés participar?</b> Podés pedir la devolución hasta 10 días después de tu compra, avisando al menos 24 horas antes del encuentro' +
+  return '<p style="margin:16px 0 0;font-size:13px;color:#5D6673"><b>¿Y si no podés participar?</b> Podés pedir la devolución hasta 10 días después de tu compra, avisando hasta las 18 h del día anterior al encuentro' +
     (l ? ', desde el <a href="' + esc_(l) + '" style="color:#3E5A00">Botón de arrepentimiento</a>' : '') + '. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición.</p>';
 }
 /** Botón de arrepentimiento: sin registro. Con el mail de la compra (y el número de orden si lo tiene) registra el pedido y da un código. No devuelve plata ni libera lugares. */
@@ -352,7 +355,7 @@ function apiArrepentimiento_(p) {
         const r = leer_(H.ORD, ONC).v[o.fila - F0], compra = r[OC.APROBADA - 1] instanceof Date ? r[OC.APROBADA - 1] : r[OC.CREADA - 1];
         const ids = {}; inscriptosDeOrden_(o.id).filter(x => x.estado === IE.VAL).forEach(x => x.sessions.forEach(s => ids[s] = 1));
         const prox = Object.keys(ids).map(id => ses[id]).filter(s => s && s.inicio && s.inicio.getTime() > ahora).sort((a, b) => a.inicio - b.inicio)[0];
-        const en10 = compra instanceof Date && ahora - compra.getTime() <= 10 * 86400000, en24 = !!prox && prox.inicio.getTime() - ahora >= 86400000;
+        const en10 = compra instanceof Date && ahora - compra.getTime() <= 10 * 86400000, en24 = !!prox && ahora <= limiteArrep_(prox.inicio);
         return [cod, new Date(ahora), o.id, o.nombre, o.mail, o.tel || '', o.detalle, o.total, compra instanceof Date ? compra : '', prox ? prox.inicio : '', en10 ? 'Sí' : 'No', en24 ? 'Sí' : 'No', motivo, RE.PEND, ''];
       });
       const f = ultimaFila_(sh, RC.COD) + 1; tamano_(sh, f + filas.length + 20, RNC);
@@ -366,7 +369,7 @@ function apiArrepentimiento_(p) {
       enviarMail_(mail, 'Recibimos tu pedido de arrepentimiento · ' + cod, plantilla_(aj, 'BOTÓN DE ARREPENTIMIENTO',
         '<p style="margin:0 0 6px;font-size:20px"><b>Recibimos tu pedido</b></p><p style="margin:0">Tu código de trámite es <b style="font-size:18px">' + esc_(cod) + '</b>.</p>' +
         '<p>Compra' + (nuevas.length > 1 ? 's' : '') + ': ' + nuevas.map(o => esc_(o.id) + ' · ' + esc_(o.detalle)).join('<br>') + '</p>' +
-        '<p>Si lo pediste hasta 10 días después de tu compra y al menos 24 horas antes del encuentro, te devolvemos el dinero por el mismo medio con el que pagaste. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición. Te escribimos para coordinarlo.</p>' +
+        '<p>Si lo pediste hasta 10 días después de tu compra y hasta las 18 h del día anterior al encuentro, te devolvemos el dinero por el mismo medio con el que pagaste. Si ya pasó ese plazo, no perdés tu lugar: te lo bonificamos en la próxima edición. Te escribimos para coordinarlo.</p>' +
         '<p style="font-size:13px;color:#5D6673">Si no fuiste vos, respondé este mail y lo anulamos.</p>'));
     } catch (e) { }
     try {
