@@ -393,3 +393,17 @@ footer .marca-mini { font-size: 26px; }
 .datos-tr .d.chico b { font-size: 17px; overflow-wrap: anywhere; }
 .datos-tr .d.chico b.nw { white-space: nowrap; }
 @media (max-width: 360px) { .datos-tr .d.chico b { font-size: 15px; } .datos-tr .d.chico .copiar { padding-left: 12px; padding-right: 12px; } }
+
+/* Portada: las dos opciones */
+.hc-op { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border: 1px solid var(--borde2); border-radius: 16px; color: var(--texto); text-decoration: none; margin-top: 10px; transition: border-color .15s; }
+.hc-op:hover { border-color: var(--lima); }
+.hc-op.dest { border-color: var(--lima); background: rgba(212, 245, 60, .06); }
+.hc-op b { display: block; font-size: 17px; font-weight: 800; }
+.hc-op small { display: block; color: var(--suave); font-size: 13px; margin-top: 2px; }
+.hc-p { text-align: right; white-space: nowrap; }
+.hc-p b { font-size: 24px; letter-spacing: -.5px; }
+.hc-p small { color: var(--lima); font-weight: 800; }
+.hc-p small.desde { color: var(--tenue); font-weight: 600; margin: 0; }
+.hc-op > span:first-child b { white-space: nowrap; }
+@media (max-width: 400px) { .hero-card { padding: 20px; } .hc-op { padding: 14px; } .hc-p b { font-size: 21px; } }
+@media (max-width: 360px) { .hc-op > span:first-child small { display: none; } }
