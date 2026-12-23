@@ -416,3 +416,8 @@ footer .marca-mini { font-size: 26px; }
 .firma-logo img { display: block; height: 30px; width: auto; opacity: .92; transition: opacity .15s; }
 .hc-op > span:first-child { min-width: 0; }
 @media (max-width: 360px) { .hero-card { padding: 16px; } .hc-op { padding: 12px; gap: 8px; } .hc-op > span:first-child b { font-size: 15.5px; } .hc-p b { font-size: 19px; } }
+
+/* Certificado en las fichas */
+.cert { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 13.5px; color: var(--suave); }
+.cert .ico { width: 16px; height: 16px; color: var(--lima); flex: none; }
+.card .cert { margin-top: 8px; }

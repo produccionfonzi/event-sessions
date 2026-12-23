@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=20261223k">
+<link rel="stylesheet" href="estilos.css?v=20261223l">
 </head>
 <body>
 <div class="luces"></div>
@@ -171,8 +171,8 @@
   <button class="boton" id="continuar" type="button">Continuar →</button>
 </div>
 
-<script src="config.js?v=20261223k"></script>
-<script src="comun.js?v=20261223k"></script>
+<script src="config.js?v=20261223l"></script>
+<script src="comun.js?v=20261223l"></script>
 <script>
 (function () {
   var $ = F.$, esc = F.esc, ev = null, cant = {}, enviando = false;
@@ -214,6 +214,8 @@
     return /-/.test(x) ? Number(m[3]) + ' de ' + MESES[Number(m[2]) - 1] : Number(m[2]) + ' de ' + MESES[Number(m[3]) - 1];
   }
   function fechaS(s) { return s.dia ? diaMes(s.dia) : diaMes(s.corta); }
+  var CERT = 'Certificado por cada Session';
+  function cert(txt) { return '<div class="cert">' + F.ico('check', 'cert-ic') + '<span>' + esc(txt) + '</span></div>'; }
   function sesionDe(id) { return ev.sessions.filter(function (s) { return s.id === id; })[0]; }
   function tipoDe(id) { return ev.tipos.filter(function (t) { return t.id === id; })[0]; }
   function totalCant() { return Object.keys(cant).reduce(function (a, k) { return a + cant[k]; }, 0); }
@@ -235,7 +237,8 @@
       return '<div class="encuentro' + (s.pasada ? ' pasada' : '') + '"><div class="num">' + esc(s.num) + '</div><div><h3>' + esc(s.nombre) + '</h3><p>' + esc(s.bajada) + '</p></div>' +
         '<div class="fecha">' + esc(fechaS(s)) + '<small>' + esc(F.cap(s.fecha.split(' ')[0])) + ' ' + esc(s.hora) + ' h</small></div></div>';
     }).join('');
-    $('incluye').innerHTML = (e.incluye || []).map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
+    var inc = (e.incluye || []).slice(); if (!inc.some(function (t) { return /certificado/i.test(t); })) inc.push(CERT);
+    $('incluye').innerHTML = inc.map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
     // Etapas
     $('etapas').innerHTML = ev.etapas.map(function (x, i) {
       return '<span class="etapa' + (i === ev.etapa.actual ? ' actual' : i < ev.etapa.actual ? ' pasada' : '') + '">' + esc(x.nombre) + (x.hasta ? ' · hasta el ' + esc(diaMes(x.hasta)) : '') + '</span>';
@@ -287,7 +290,7 @@
     var html = formasPago() + pases.map(function (t) {
       var ahorro = t.separado > t.precio ? t.separado - t.precio : 0;
       return '<div class="pase' + (cant[t.id] ? ' elegida' : '') + '" id="pase"><div><span class="sello">Más conveniente</span><h3>' + esc(t.nombre) + '</h3><p class="desc">' + esc(t.desc) + '</p>' +
-        '<div class="lista">' + t.incluye.map(function (id) { var s = sesionDe(id); return s ? '<span>' + esc(s.num + ' ' + s.nombre) + ' · ' + esc(fechaS(s)) + '</span>' : ''; }).join('') + '</div></div>' +
+        '<div class="lista">' + t.incluye.map(function (id) { var s = sesionDe(id); return s ? '<span>' + esc(s.num + ' ' + s.nombre) + ' · ' + esc(fechaS(s)) + '</span>' : ''; }).join('') + '</div>' + cert(t.incluye.length > 1 ? 'Incluye ' + t.incluye.length + ' certificados, uno por cada Session' : 'Incluye certificado') + '</div>' +
         '<div class="lado">' + (t.separado ? '<div class="antes">' + F.plata(t.separado) + ' por separado</div>' : '') + '<div class="precio">' + F.plata(t.precio) + '</div>' + conTr(t.precio) +
         (ahorro ? '<span class="ahorro">Ahorrás ' + F.plata(ahorro) + '</span>' : '') +
         (t.siguiente ? '<div class="sube">Después sube a ' + F.plata(t.siguiente) + '</div>' : '') +
@@ -298,7 +301,7 @@
     html += '<div class="grilla">' + sueltas.map(function (t) {
       var s = t.incluye.length === 1 ? sesionDe(t.incluye[0]) : null;
       return '<div class="card' + (cant[t.id] ? ' elegida' : '') + '"><div class="num">' + esc(s ? s.num : '✦') + '</div><h3>' + esc(s ? s.nombre : t.nombre) + '</h3>' +
-        (s ? '<div class="cuando">' + esc(F.cap(s.fecha)) + ' · ' + esc(s.hora) + ' h</div>' : '<p class="desc">' + esc(t.desc) + '</p>') +
+        (s ? '<div class="cuando">' + esc(F.cap(s.fecha)) + ' · ' + esc(s.hora) + ' h</div>' : '<p class="desc">' + esc(t.desc) + '</p>') + cert('Incluye certificado') +
         '<div class="precio">' + F.plata(t.precio) + '</div>' + conTr(t.precio) + '<div class="sube">' + (t.siguiente ? 'Después sube a ' + F.plata(t.siguiente) : '') + '</div>' +
         (t.pocos && t.disp ? '<div class="quedan">¡Quedan ' + t.disp + ' lugares!</div>' : '') + contador(t) + '</div>';
     }).join('') + '</div>';
