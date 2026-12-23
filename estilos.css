@@ -105,7 +105,7 @@ section { padding: 34px 0; }
 .para p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--suave); }
 .para b { color: var(--texto); }
 .para .tilde { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--lima); color: var(--negro); display: grid; place-items: center; font-weight: 900; font-size: 15px; }
-.incluye { margin: 24px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.incluye { margin: 24px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .incluye div { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px 18px; font-size: 15px; display: flex; gap: 12px; }
 .incluye div::before { content: '✦'; color: var(--lima); }
 
@@ -209,15 +209,15 @@ section { padding: 34px 0; }
 .medios { display: grid; gap: 8px; margin-top: 16px; }
 .formas-pago { margin: 0 0 22px; }
 .fp-tit { margin: 0 0 8px; font-size: 12px; letter-spacing: 1.5px; font-weight: 800; text-transform: uppercase; color: var(--tenue); }
-.fp-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.fp { display: flex; gap: 12px; align-items: center; border: 1px solid var(--borde2); border-radius: 14px; padding: 12px 14px; background: var(--panel); min-width: 0; }
-.fp-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--borde2); display: grid; place-items: center; color: var(--lima); }
-.fp-ic .ico { width: 24px; height: 24px; }
-.fp-tr .fp-ic { background: var(--lima); border-color: var(--lima); color: var(--negro); }
-.fp b { display: block; font-size: 15px; }
+.fp-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; padding: 14px 0; border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); }
+.fp { display: flex; gap: 10px; align-items: flex-start; padding: 2px 0; min-width: 0; }
+.fp-ic { flex: none; width: 24px; height: 24px; display: grid; place-items: center; color: var(--suave); margin-top: 1px; }
+.fp-ic .ico { width: 22px; height: 22px; }
+.fp-tr .fp-ic { color: var(--suave); }
+.fp b { display: block; font-size: 14.5px; font-weight: 700; color: var(--texto); }
 .fp small { display: block; color: var(--tenue); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
-.fp-tr { border-color: var(--lima); background: var(--limaT); }
-.fp .off { font-style: normal; background: var(--lima); color: var(--negro); font-size: 11px; padding: 2px 7px; border-radius: 10px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+
+.fp .off { font-style: normal; color: var(--lima); font-size: 12.5px; font-weight: 800; margin-left: 6px; white-space: nowrap; }
 .con-tr { margin-top: 4px; font-size: 14px; color: var(--suave); }
 .con-tr b { color: var(--lima); font-weight: 800; }
 .linea.dto span:last-child { color: var(--lima); font-weight: 700; }
@@ -307,7 +307,7 @@ footer .marca-mini { font-size: 26px; }
   .boton { padding: 14px 20px; }
   .caja { padding: 18px; }
   .medio { grid-template-columns: 20px 1fr; }
-  .fp-lista { grid-template-columns: 1fr; gap: 8px; } .fp { padding: 10px 12px; }
+  .fp-lista { grid-template-columns: 1fr; gap: 12px; }
   .medio em { grid-column: 2; font-size: 17px; }
   .hero-card .rotulo, .rotulo { letter-spacing: 2px; }
   .cupos-aviso { letter-spacing: 1px; font-size: 12px; }
@@ -333,7 +333,7 @@ footer .marca-mini { font-size: 26px; }
 /* Íconos propios */
 .ico { display: block; width: 1em; height: 1em; }
 .ico .r { fill: currentColor; stroke: none; }
-.fp-tr .fp-ic .ico .r { fill: currentColor; }
+
 .para .tilde .ico { width: 17px; height: 17px; stroke-width: 2.4; }
 .mp [data-ico] .ico { width: 15px; height: 15px; color: var(--lima); }
 .medio .m-ic { display: inline-block; vertical-align: -3px; margin-right: 6px; color: var(--lima); }
@@ -414,3 +414,5 @@ footer .marca-mini { font-size: 26px; }
 .firma-txt { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
 .firma-logo { color: var(--texto); font-weight: 800; font-size: 18px; letter-spacing: .5px; }
 .firma-logo img { display: block; height: 30px; width: auto; opacity: .92; transition: opacity .15s; }
+.hc-op > span:first-child { min-width: 0; }
+@media (max-width: 360px) { .hero-card { padding: 16px; } .hc-op { padding: 12px; gap: 8px; } .hc-op > span:first-child b { font-size: 15.5px; } .hc-p b { font-size: 19px; } }
