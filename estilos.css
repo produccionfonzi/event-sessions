@@ -414,5 +414,3 @@ footer .marca-mini { font-size: 26px; }
 .firma-txt { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
 .firma-logo { color: var(--texto); font-weight: 800; font-size: 18px; letter-spacing: .5px; }
 .firma-logo img { display: block; height: 40px; width: auto; opacity: .92; transition: opacity .15s; }
-.firma:hover .firma-logo img { opacity: 1; }
-.firma:hover .firma-logo { color: var(--lima); }
