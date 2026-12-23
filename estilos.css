@@ -342,11 +342,8 @@ footer .marca-mini { font-size: 26px; }
 .medio .off { white-space: nowrap; display: inline-block; }
 
 /* Botón de arrepentimiento */
-.legal { background: #07090C; border-bottom: 1px solid var(--borde); font-size: 12.5px; }
-.legal .envoltura { display: flex; justify-content: flex-end; height: 30px; align-items: center; }
-.legal a { color: var(--suave); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
-.legal a:hover { color: var(--lima); }
-.pie-arrep { color: var(--suave); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; flex-basis: 100%; }
+.pie-arrep { flex-basis: 100%; max-width: max-content; display: inline-flex; align-items: center; color: var(--texto); font-weight: 700; font-size: 14px; text-decoration: none; border: 1px solid var(--borde2); border-radius: 30px; padding: 10px 18px; }
+.pie-arrep:hover { border-color: var(--lima); }
 .arrep { padding-top: 44px; padding-bottom: 30px; min-height: 60vh; }
 .arrep-pol { color: var(--suave); font-size: 17px; line-height: 1.5; margin: 0 0 22px; }
 .arrep-pol b { color: var(--lima); }
