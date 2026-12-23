@@ -407,3 +407,12 @@ footer .marca-mini { font-size: 26px; }
 .hc-op > span:first-child b { white-space: nowrap; }
 @media (max-width: 400px) { .hero-card { padding: 20px; } .hc-op { padding: 14px; } .hc-p b { font-size: 21px; } }
 @media (max-width: 360px) { .hc-op > span:first-child small { display: none; } }
+
+/* Firma del pie: Fonzi Events */
+.firma-fila { display: block !important; border-top: 1px solid var(--borde); margin-top: 22px; padding-top: 22px; text-align: center; }
+.firma { display: inline-flex; flex-direction: column; align-items: center; gap: 14px; color: var(--tenue); text-decoration: none; }
+.firma-txt { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+.firma-logo { color: var(--texto); font-weight: 800; font-size: 18px; letter-spacing: .5px; }
+.firma-logo img { display: block; height: 40px; width: auto; opacity: .92; transition: opacity .15s; }
+.firma:hover .firma-logo img { opacity: 1; }
+.firma:hover .firma-logo { color: var(--lima); }
