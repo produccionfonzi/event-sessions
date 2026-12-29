@@ -48,7 +48,7 @@ const AJ = [
   ['RESPONDER_A', 'Mail para respuestas', ''],
   ['AVISO_VENTAS', 'Avisar cada venta a (mails separados por coma)', ''],
   ['WHATSAPP', 'WhatsApp de consultas (solo números, con 549)', ''],
-  ['INSTAGRAM', 'Instagram (sin @)', ''],
+  ['INSTAGRAM', 'Instagram (sin @)', 'adrianafonzi.events'],
   ['LINK_AL_CARGAR', 'Mandar el link de Meet a los inscriptos apenas se carga', true],
   ['RECORD_1', 'Recordatorio el día anterior (con el link)', true],
   ['RECORD_HORA', 'Hora del recordatorio del día anterior (0 a 23)', 19],
