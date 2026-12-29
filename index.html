@@ -42,7 +42,7 @@
       <h1 class="titulo"><span>EVENT</span><span class="l2">SESSIONS<i>.</i></span></h1>
       <p class="por"><span class="por-de">por</span><span id="por">Adriana Fonzi</span></p>
       <p class="bajada" id="bajada">Herramientas listas para usar en tu próximo evento. 4 encuentros online y en vivo.</p>
-      <div class="pills"><span class="pill lima">Desde febrero</span><span class="pill" id="horarioPill">Martes 18 a 21 h</span><span class="pill rojo"><span class="latido"></span>Cupos limitados</span></div>
+      <div class="pills"><span class="pill lima" id="desdePill">Desde febrero</span><span class="pill" id="horarioPill">Martes 18 a 21 h</span><span class="pill rojo"><span class="latido"></span>Cupos limitados</span></div>
     </div>
     <aside class="hero-card" id="heroCard" hidden></aside>
   </div>
@@ -236,6 +236,8 @@
     $('por').textContent = String(e.por || '').trim().toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); });
     if (e.horario) $('horarioPill').textContent = e.horario.replace(/^Martes de /i, 'Martes ');
     $('contacto').innerHTML = F.contacto(e);
+    var primera = ev.sessions.filter(function (x) { return x.dia; }).sort(function (x, y) { return x.dia < y.dia ? -1 : 1; })[0];
+    if (primera) $('desdePill').textContent = 'Desde el ' + diaMes(primera.dia);
     // Chip de etapa
     $('chip').hidden = false;
     var et = ev.etapas[ev.etapa.actual];
